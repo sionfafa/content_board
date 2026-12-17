@@ -219,6 +219,18 @@
     html[data-theme="dark"] .cal-badge.review { background: rgba(245, 158, 11, 0.22); color: #FCD34D; }
     html[data-theme="dark"] .cal-badge.done { background: rgba(52, 211, 153, 0.20); color: #6EE7B7; }
 
+    .cal-badge .b-text {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .legend-swatch.sw-plan { background: #94A3B8; }
+    .legend-swatch.sw-draft { background: #6366F1; }
+    .legend-swatch.sw-review { background: #F59E0B; }
+    .legend-swatch.sw-done { background: #10B981; }
+
     .cal-more {
       font-size: 10px;
       font-weight: 700;
@@ -480,9 +492,10 @@
             <button type="button" class="cal-nav-btn" id="calNext" aria-label="다음 달">›</button>
           </div>
           <div class="cal-legend" aria-label="범례">
-            <span class="legend-item"><span class="legend-swatch am"></span>기획·초안</span>
-            <span class="legend-item"><span class="legend-swatch pm"></span>검토</span>
-            <span class="legend-item"><span class="legend-swatch sun"></span>발행완료</span>
+            <span class="legend-item"><span class="legend-swatch sw-plan"></span>기획</span>
+            <span class="legend-item"><span class="legend-swatch sw-draft"></span>초안</span>
+            <span class="legend-item"><span class="legend-swatch sw-review"></span>검토</span>
+            <span class="legend-item"><span class="legend-swatch sw-done"></span>발행완료</span>
           </div>
         </div>
         <div class="cal-weekdays" aria-hidden="true">
@@ -1053,7 +1066,7 @@
           const badges = shown.map(function (c) {
             const st = STATUS_META[c.status] || STATUS_META["기획"];
             return '<span class="cal-badge ' + st.dot + '" title="' + escAttr(c.title) + '">' +
-              '<span class="b-dot"></span>' + esc(String(c.title || "").slice(0, 9)) + "</span>";
+              '<span class="b-dot"></span><span class="b-text">' + esc(c.title) + "</span></span>";
           }).join("");
           const more = items.length > shown.length ? '<span class="cal-more">+' + (items.length - shown.length) + "</span>" : "";
           const cls = "cal-cell" +
