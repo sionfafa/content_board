@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <title>✨ 콘텐츠 제작 보드</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("contentBoardTheme_v1");
+        var dark = saved ? saved === "dark" : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+  <style>
+/*__BASE_CSS__*/
+
+    /* ────────────────────────────────────────────────
+       콘텐츠 제작 보드 확장 스타일
+       ──────────────────────────────────────────────── */
+    html[data-theme="dark"] { color-scheme: dark; }
+    html[data-theme="light"] { color-scheme: light; }
+
+    .track-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 13px;
+    }
+
+    .head-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .link-out { display: inline-block; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line-strong); word-break: break-all; }
+    .link-out:hover { border-bottom-color: var(--ink); }
+
+    /* 트랙 배지 */
+    .pill.track-issue {
+      background-color: #FFF3E6;
+      background-image: linear-gradient(135deg, #FFF0DE 0%, #FFE4CC 55%, #FFE9F1 100%);
+      color: #B4530A;
+      box-shadow: inset 0 0 0 1px rgba(234, 88, 12, 0.12);
+    }
+    .pill.track-kids {
+      background-color: #FDF2F8;
+      background-image: linear-gradient(135deg, #FCE7F3 0%, #FBE7F6 55%, #EAE7FF 100%);
+      color: #BE185D;
+      box-shadow: inset 0 0 0 1px rgba(236, 72, 153, 0.14);
+    }
+
+    /* 상태 배지 */
+    .pill.st-plan { background: #F1F5F9; color: #475569; }
+    .pill.st-draft { background: #EEF2FF; color: #4338CA; }
+    .pill.st-review { background: #FFF7E6; color: #B45309; }
+    .pill.st-done { background: #ECFDF5; color: #047857; }
+
+    html[data-theme="dark"] .pill.track-issue { background-color: #3B2917; background-image: none; color: #FDBA74; box-shadow: inset 0 0 0 1px rgba(251, 146, 60, 0.22); }
+    html[data-theme="dark"] .pill.track-kids { background-color: #3A1F2E; background-image: none; color: #F9A8D4; box-shadow: inset 0 0 0 1px rgba(244, 114, 182, 0.22); }
+    html[data-theme="dark"] .pill.st-plan { background: #232833; color: #CBD5E1; }
+    html[data-theme="dark"] .pill.st-draft { background: #252554; color: #C7D2FE; }
+    html[data-theme="dark"] .pill.st-review { background: #33260F; color: #FCD34D; }
+    html[data-theme="dark"] .pill.st-done { background: #0F2E22; color: #6EE7B7; }
+
+    /* 콘텐츠 카드 */
+    .content-card { cursor: pointer; }
+
+    .card-excerpt {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.62;
+      color: var(--ink-2);
+      white-space: pre-wrap;
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 2px;
+      padding-top: 11px;
+      border-top: 1px solid var(--line);
+      font-size: 11.5px;
+      color: var(--faint);
+      flex-wrap: wrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-foot .card-actions { margin-left: auto; }
+
+    /* 소재 빠른 입력 */
+    .quick-add {
+      position: relative;
+      background-color: var(--surface-glass);
+      background-image: var(--card-sheen);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-md), var(--card-inset);
+    }
+
+    .quick-add::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 22px;
+      right: 22px;
+      height: 1.5px;
+      border-radius: 2px;
+      background: var(--card-top-line);
+      opacity: 0.75;
+      pointer-events: none;
+    }
+
+    .quick-add-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--ink-2);
+      margin: 0 0 10px;
+    }
+
+    .quick-add-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .quick-add-inputs input {
+      width: 100%;
+      min-width: 0;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--ink);
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .quick-add-inputs input:focus {
+      outline: none;
+      border-color: var(--ink);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.08);
+    }
+
+    html[data-theme="dark"] .quick-add-inputs input:focus { box-shadow: 0 0 0 3px rgba(244, 245, 247, 0.12); }
+
+    .quick-add-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 560px) {
+      .quick-add-inputs { grid-template-columns: 1fr; }
+    }
+
+    /* 달력 배지 */
+    .cal-badges {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      margin-top: auto;
+    }
+
+    .cal-badge {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+      padding: 2px 5px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cal-badge .b-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .cal-badge.plan { background: rgba(100, 116, 139, 0.15); color: #475569; }
+    .cal-badge.draft { background: rgba(99, 102, 241, 0.15); color: #4338CA; }
+    .cal-badge.review { background: rgba(245, 158, 11, 0.18); color: #B45309; }
+    .cal-badge.done { background: rgba(16, 185, 129, 0.15); color: #047857; }
+
+    html[data-theme="dark"] .cal-badge.plan { background: rgba(148, 163, 184, 0.18); color: #CBD5E1; }
+    html[data-theme="dark"] .cal-badge.draft { background: rgba(129, 140, 248, 0.22); color: #C7D2FE; }
+    html[data-theme="dark"] .cal-badge.review { background: rgba(245, 158, 11, 0.22); color: #FCD34D; }
+    html[data-theme="dark"] .cal-badge.done { background: rgba(52, 211, 153, 0.20); color: #6EE7B7; }
+
+    .cal-more {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--faint);
+      padding-left: 2px;
+    }
+
+    /* 선택 날짜 목록 */
+    .day-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .day-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      min-width: 0;
+      text-align: left;
+      font-family: inherit;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 11px 12px;
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease, transform 0.14s ease;
+    }
+
+    .day-item:hover { border-color: var(--line-strong); background: var(--surface-2); transform: translateY(-1px); }
+
+    .day-item .d-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .day-item .d-dot.plan { background: #94A3B8; }
+    .day-item .d-dot.draft { background: #6366F1; }
+    .day-item .d-dot.review { background: #F59E0B; }
+    .day-item .d-dot.done { background: #10B981; }
+
+    .day-item-title {
+      flex: 1;
+      min-width: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* 상세 모달 */
+    .detail-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .detail-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+
+    .detail-section-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      color: var(--faint);
+      margin: 16px 0 6px;
+    }
+
+    .detail-body {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 13.5px;
+      line-height: 1.72;
+      color: var(--ink-2);
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      margin: 0;
+      max-height: 42vh;
+      overflow: auto;
+    }
+
+    .detail-body.is-empty { color: var(--faint); font-style: normal; }
+
+    .detail-feedback {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--ink-2);
+      background: var(--gold-soft);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      margin: 0;
+    }
+
+    .detail-meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 14px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      font-size: 12.5px;
+      color: var(--ink-2);
+    }
+
+    .detail-meta div { min-width: 0; }
+
+    .detail-meta b {
+      display: block;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      color: var(--faint);
+      margin-bottom: 2px;
+    }
+
+    .detail-meta a { color: var(--ink); word-break: break-all; }
+
+    .detail-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    .detail-actions .btn-ghost { padding: 9px 14px; border-radius: 12px; }
+    .detail-actions .spacer { flex: 1; }
+
+    .modal-wide { max-width: 620px; }
+    .modal-scroll { max-height: 72vh; overflow: auto; padding-right: 2px; }
+
+    .divider-note {
+      font-size: 11.5px;
+      color: var(--faint);
+      margin: 0 0 12px;
+    }
+
+    /* 상태 칩 색 구분 */
+    .chip.status-chip[data-status="기획"].active { background-image: linear-gradient(120deg, #475569 0%, #64748B 100%); }
+    .chip.status-chip[data-status="초안"].active { background-image: linear-gradient(120deg, #3730A3 0%, #4C48CC 100%); }
+    .chip.status-chip[data-status="검토"].active { background-image: linear-gradient(120deg, #B45309 0%, #D97706 100%); }
+    .chip.status-chip[data-status="발행완료"].active { background-image: linear-gradient(120deg, #047857 0%, #10B981 100%); }
+  </style>
+</head>
+<body>
+  <!-- 잠금 화면: 비밀번호 입력 하나만 -->
+  <div class="lock-screen" id="lockScreen">
+    <div class="lock-card">
+      <div class="lock-badge">🔒</div>
+      <div class="lock-eyebrow">Content Studio</div>
+      <h1 class="lock-title">콘텐츠 제작 보드</h1>
+      <p class="lock-sub">이슈 개인 SNS · 자녀 인스타 · 비밀번호를 입력해 주세요</p>
+      <form class="lock-form" id="lockForm" autocomplete="on">
+        <input class="lock-input" id="lockPassword" type="password" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호" />
+        <button class="lock-submit" id="lockSubmit" type="submit">잠금 해제</button>
+        <div class="lock-error" id="lockError" role="alert" aria-live="polite"></div>
+      </form>
+      <div class="lock-foot">제작 보드의 콘텐츠·글감은 잠금 해제 후에만 표시됩니다.</div>
+    </div>
+  </div>
+
+  <div class="wrap hidden" id="appWrap">
+    <header class="header">
+      <div>
+        <div class="brand-eyebrow">Content Studio · Issue SNS &amp; Kids Instagram</div>
+        <h1 class="brand-title">✨ 콘텐츠 제작 보드</h1>
+        <p class="brand-sub">글감 → 기획 → 초안 → 검토 → 발행, 한 곳에서</p>
+        <nav class="track-row" id="trackChips" aria-label="트랙 필터">
+          <button type="button" class="chip active" data-track="전체">전체</button>
+          <button type="button" class="chip" data-track="이슈 SNS">🍿 이슈 개인 SNS</button>
+          <button type="button" class="chip" data-track="자녀 인스타">👶 자녀 인스타</button>
+        </nav>
+      </div>
+      <div class="header-status">
+        <span id="dbBadge" class="db-pill offline" title="클릭하면 새로고침"><span class="db-dot"></span><span id="dbBadgeText">연결 대기</span></span>
+        <span id="dbBadgeSub" class="db-sub">Supabase DB 연결 중…</span>
+        <div class="head-btns">
+          <button type="button" class="lock-btn" id="themeBtn" title="다크 모드 전환">🌙 다크</button>
+          <button type="button" class="lock-btn" id="lockBtn" title="잠그고 세션 지우기">🔒 잠금</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="summary-row" aria-label="현황 요약">
+      <div class="stat-box">
+        <div class="stat-label"><span class="stat-dot dot-indigo"></span>전체 콘텐츠</div>
+        <div class="stat-value" id="statAll">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label"><span class="stat-dot dot-amber"></span>진행 중</div>
+        <div class="stat-value" id="statActive">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label"><span class="stat-dot dot-emerald"></span>발행 완료</div>
+        <div class="stat-value" id="statDone">0</div>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" id="tabProduce" role="tab" aria-selected="true">📝 제작 보드</button>
+        <button type="button" class="tab-btn" id="tabIdeas" role="tab" aria-selected="false">💡 글감·소재함</button>
+        <button type="button" class="tab-btn" id="tabCalendar" role="tab" aria-selected="false">📅 발행 캘린더</button>
+      </div>
+      <button type="button" class="btn-primary" id="btnAddContent">+ 새 콘텐츠</button>
+    </div>
+
+    <main id="panelProduce">
+      <div class="filter-row" id="statusFilters">
+        <button type="button" class="chip status-chip active" data-status="전체">전체</button>
+        <button type="button" class="chip status-chip" data-status="기획">💭 기획</button>
+        <button type="button" class="chip status-chip" data-status="초안">✍️ 초안</button>
+        <button type="button" class="chip status-chip" data-status="검토">🔍 검토</button>
+        <button type="button" class="chip status-chip" data-status="발행완료">✅ 발행완료</button>
+      </div>
+      <div id="contentList" class="cards-grid"></div>
+    </main>
+
+    <main id="panelIdeas" class="hidden">
+      <form class="quick-add" id="ideaQuickForm" autocomplete="off">
+        <p class="quick-add-title">💡 소재 한 줄 메모 — 떠오를 때 바로</p>
+        <div class="quick-chips" id="quickTrackChips">
+          <button type="button" class="option-chip active" data-quick-track="이슈 SNS">🍿 이슈 개인 SNS</button>
+          <button type="button" class="option-chip" data-quick-track="자녀 인스타">👶 자녀 인스타</button>
+        </div>
+        <div class="quick-add-inputs">
+          <input type="text" id="quickTitle" placeholder="소재 제목 (예: 연말정산 미리보기 3분 정리)" required />
+          <input type="text" id="quickSource" placeholder="출처 링크 (선택)" />
+        </div>
+        <div class="quick-add-inputs" style="margin-top:8px;">
+          <input type="text" id="quickMemo" placeholder="메모 — 각도·키워드·참고 (선택)" />
+        </div>
+        <div class="quick-add-foot">
+          <span class="divider-note" style="margin:0;">작성자 <b id="quickAuthorLabel">숀파파</b></span>
+          <button type="submit" class="btn-primary" id="quickAddBtn">+ 소재 추가</button>
+        </div>
+      </form>
+
+      <div class="filter-row" id="ideaFilters">
+        <button type="button" class="chip active" data-idea-filter="전체">전체</button>
+        <button type="button" class="chip" data-idea-filter="이슈 SNS">🍿 이슈 개인 SNS</button>
+        <button type="button" class="chip" data-idea-filter="자녀 인스타">👶 자녀 인스타</button>
+        <button type="button" class="chip" data-idea-filter="미사용">💡 미사용</button>
+        <button type="button" class="chip" data-idea-filter="사용됨">✅ 사용됨</button>
+      </div>
+      <div id="ideaList" class="cards-grid"></div>
+    </main>
+
+    <main id="panelCalendar" class="hidden">
+      <section class="cal-panel" aria-label="월간 발행 캘린더">
+        <div class="cal-top">
+          <div class="cal-nav">
+            <button type="button" class="cal-nav-btn" id="calPrev" aria-label="이전 달">‹</button>
+            <h3 class="cal-month-label" id="calMonthLabel"></h3>
+            <button type="button" class="cal-today-btn" id="calToday">오늘</button>
+            <button type="button" class="cal-nav-btn" id="calNext" aria-label="다음 달">›</button>
+          </div>
+          <div class="cal-legend" aria-label="범례">
+            <span class="legend-item"><span class="legend-swatch am"></span>기획·초안</span>
+            <span class="legend-item"><span class="legend-swatch pm"></span>검토</span>
+            <span class="legend-item"><span class="legend-swatch sun"></span>발행완료</span>
+          </div>
+        </div>
+        <div class="cal-weekdays" aria-hidden="true">
+          <span class="cal-weekday sun">일</span>
+          <span class="cal-weekday">월</span>
+          <span class="cal-weekday">화</span>
+          <span class="cal-weekday">수</span>
+          <span class="cal-weekday">목</span>
+          <span class="cal-weekday">금</span>
+          <span class="cal-weekday">토</span>
+        </div>
+        <div class="cal-grid" id="calGrid" role="group" aria-label="월간 발행 달력"></div>
+      </section>
+      <section class="day-panel" id="dayPanel" aria-live="polite" aria-label="선택한 날짜 발행 목록"></section>
+    </main>
+  </div>
+
+  <!-- 콘텐츠 작성/수정 모달 -->
+  <div class="modal-backdrop" id="contentModalBackdrop" aria-hidden="true">
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="contentModalTitle">
+      <div class="modal-head">
+        <h2 class="modal-title" id="contentModalTitle">새 콘텐츠</h2>
+        <button type="button" class="btn-ghost" id="contentModalClose">닫기</button>
+      </div>
+      <form id="contentForm">
+        <input type="hidden" id="cId" />
+        <div class="field-row">
+          <div class="field">
+            <label for="cTrack">트랙 *</label>
+            <select id="cTrack">
+              <option value="이슈 SNS">🍿 이슈 개인 SNS</option>
+              <option value="자녀 인스타">👶 자녀 인스타</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cChannel">채널</label>
+            <select id="cChannel">
+              <option value="네이버 블로그">네이버 블로그</option>
+              <option value="인스타 피드">인스타 피드</option>
+              <option value="인스타 릴스">인스타 릴스</option>
+              <option value="스레드">스레드</option>
+              <option value="기타">기타</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="cTitle">제목 *</label>
+          <input type="text" id="cTitle" placeholder="예: 12월 셋째 주 이슈 정리" required />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="cStatus">상태</label>
+            <select id="cStatus">
+              <option value="기획">💭 기획</option>
+              <option value="초안">✍️ 초안</option>
+              <option value="검토">🔍 검토</option>
+              <option value="발행완료">✅ 발행완료</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cDate">발행 예정일</label>
+            <input type="date" id="cDate" />
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-label">작성자</span>
+          <div class="quick-chips" id="authorChips">
+            <button type="button" class="option-chip active" data-author="숀파파">숀파파</button>
+            <button type="button" class="option-chip" data-author="뮤즈">뮤즈</button>
+            <button type="button" class="option-chip" data-author="직접">직접</button>
+          </div>
+          <input type="text" id="cAuthor" placeholder="작성자" />
+        </div>
+        <div class="field">
+          <label for="cBody">본문 · 스크립트</label>
+          <textarea id="cBody" rows="6" placeholder="초안 본문, 릴스 스크립트, 캡션 등을 적어 두세요."></textarea>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="cFeedback">피드백 · 수정 요청</label>
+            <textarea id="cFeedback" rows="2" placeholder="예: 첫 문단 줄이기"></textarea>
+          </div>
+          <div class="field">
+            <label for="cLink">발행 링크</label>
+            <input type="url" id="cLink" placeholder="https://..." />
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn-ghost" id="contentCancelBtn">취소</button>
+          <button type="submit" class="btn-primary" id="contentSaveBtn">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 상세 보기 모달 -->
+  <div class="modal-backdrop" id="detailModalBackdrop" aria-hidden="true">
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <div class="modal-head">
+        <h2 class="modal-title" id="detailModalHead">콘텐츠 상세</h2>
+        <button type="button" class="btn-ghost" id="detailModalClose">닫기</button>
+      </div>
+      <div class="modal-scroll">
+        <h3 class="detail-title" id="detailTitle"></h3>
+        <div class="detail-pills" id="detailPills"></div>
+        <div class="detail-section-label">본문 · 스크립트</div>
+        <div class="detail-body" id="detailBody"></div>
+        <div id="detailFeedbackWrap">
+          <div class="detail-section-label">피드백 · 수정 요청</div>
+          <p class="detail-feedback" id="detailFeedback"></p>
+        </div>
+        <div class="detail-meta" id="detailMeta"></div>
+        <div class="detail-actions">
+          <button type="button" class="btn-ghost" id="detailCopyBtn">📋 본문 복사</button>
+          <button type="button" class="btn-ghost solid" id="detailEditBtn">✏️ 수정</button>
+          <button type="button" class="btn-ghost danger" id="detailDeleteBtn">🗑 삭제</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn-ghost" id="detailCloseBtn">닫기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 글감 수정 모달 -->
+  <div class="modal-backdrop" id="ideaModalBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ideaModalTitle">
+      <div class="modal-head">
+        <h2 class="modal-title" id="ideaModalTitle">글감 수정</h2>
+        <button type="button" class="btn-ghost" id="ideaModalClose">닫기</button>
+      </div>
+      <form id="ideaForm">
+        <input type="hidden" id="iId" />
+        <div class="field">
+          <label for="iTrack">트랙 *</label>
+          <select id="iTrack">
+            <option value="이슈 SNS">🍿 이슈 개인 SNS</option>
+            <option value="자녀 인스타">👶 자녀 인스타</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="iTitle">소재 제목 *</label>
+          <input type="text" id="iTitle" required />
+        </div>
+        <div class="field">
+          <label for="iMemo">메모</label>
+          <textarea id="iMemo" rows="3"></textarea>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="iSource">출처 링크</label>
+            <input type="url" id="iSource" />
+          </div>
+          <div class="field">
+            <label for="iAuthor">작성자</label>
+            <input type="text" id="iAuthor" />
+          </div>
+        </div>
+        <label class="check-row">
+          <input type="checkbox" id="iUsed" />
+          <span>이미 사용한 소재예요</span>
+        </label>
+        <div class="modal-foot">
+          <button type="button" class="btn-ghost" id="ideaCancelBtn">취소</button>
+          <button type="submit" class="btn-primary" id="ideaSaveBtn">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // ── Supabase (publishable 키만 — secret 키는 절대 넣지 않는다) ──
+      const SUPABASE_URL = "https://diikleeaqnuiwrrmxbpp.supabase.co";
+      const SUPABASE_KEY = "sb_publishable_tJek_C7KTmJHxflIy9zDSQ_JKOXLLM-";
+      const REST_BASE = SUPABASE_URL + "/rest/v1";
+      const AUTH_BASE = SUPABASE_URL + "/auth/v1";
+      const BOARD_EMAIL = "creator@content-board.com";
+      const AUTH_KEY = "contentBoardAuth_v1";
+      const THEME_KEY = "contentBoardTheme_v1";
+      const POLL_MS = 15000;
+
+      const TRACKS = ["이슈 SNS", "자녀 인스타"];
+      const TRACK_META = {
+        "이슈 SNS": { label: "🍿 이슈 개인 SNS", short: "이슈", cls: "track-issue", emoji: "🍿" },
+        "자녀 인스타": { label: "👶 자녀 인스타", short: "자녀", cls: "track-kids", emoji: "👶" }
+      };
+      const STATUSES = ["기획", "초안", "검토", "발행완료"];
+      const STATUS_META = {
+        "기획": { cls: "st-plan", emoji: "💭", dot: "plan" },
+        "초안": { cls: "st-draft", emoji: "✍️", dot: "draft" },
+        "검토": { cls: "st-review", emoji: "🔍", dot: "review" },
+        "발행완료": { cls: "st-done", emoji: "✅", dot: "done" }
+      };
+      const CHANNEL_DEFAULT = { "이슈 SNS": "네이버 블로그", "자녀 인스타": "인스타 릴스" };
+      const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+
+      const state = {
+        contents: [],
+        ideas: [],
+        tab: "produce",
+        track: "전체",
+        status: "전체",
+        ideaFilter: "전체",
+        quickTrack: "이슈 SNS",
+        calMonth: todayStr().slice(0, 7),
+        selectedDate: todayStr(),
+        session: null,
+        syncing: false,
+        lastSync: null,
+        detailId: null,
+        deleteArmedUntil: 0,
+        pendingIdeaId: null
+      };
+
+      const el = function (id) { return document.getElementById(id); };
+
+      // ── 날짜 헬퍼 (KST 고정) ──────────────────────────
+      function todayStr() {
+        return new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      }
+
+      function parseDateParts(str) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(str || "");
+        if (!m) return null;
+        return { y: Number(m[1]), m: Number(m[2]), d: Number(m[3]) };
+      }
+
+      function weekdayOf(str) {
+        const p = parseDateParts(str);
+        if (!p) return -1;
+        return new Date(Date.UTC(p.y, p.m - 1, p.d)).getUTCDay();
+      }
+
+      function fmtDate(str) {
+        const p = parseDateParts(str);
+        if (!p) return "";
+        return p.m + "월 " + p.d + "일 (" + WEEKDAYS[weekdayOf(str)] + ")";
+      }
+
+      function fmtDateTime(iso) {
+        if (!iso) return "";
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return "";
+        const k = new Date(d.getTime() + 9 * 60 * 60 * 1000);
+        const mm = k.getUTCMonth() + 1;
+        const dd = k.getUTCDate();
+        const hh = String(k.getUTCHours()).padStart(2, "0");
+        const mi = String(k.getUTCMinutes()).padStart(2, "0");
+        return mm + "/" + dd + " " + hh + ":" + mi;
+      }
+
+      function shiftMonth(monthStr, delta) {
+        const m = /^(\d{4})-(\d{2})$/.exec(monthStr || "");
+        if (!m) return monthStr;
+        const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1 + delta, 1));
+        return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0");
+      }
+
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (ch) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+        });
+      }
+
+      function shortUrl(u) {
+        return String(u || "").replace(/^https?:\/\//, "").replace(/\/$/, "").slice(0, 42);
+      }
+
+      function showToast(msg) {
+        const t = el("toast");
+        t.textContent = msg;
+        t.style.display = "block";
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(function () { t.style.display = "none"; }, 2400);
+      }
+
+      // ── 테마 ─────────────────────────────────────────
+      function applyTheme(mode) {
+        document.documentElement.setAttribute("data-theme", mode);
+        el("themeBtn").textContent = mode === "dark" ? "☀️ 라이트" : "🌙 다크";
+      }
+
+      function initTheme() {
+        let saved = null;
+        try { saved = localStorage.getItem(THEME_KEY); } catch (e) { saved = null; }
+        const dark = saved ? saved === "dark"
+          : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        applyTheme(dark ? "dark" : "light");
+      }
+
+      function toggleTheme() {
+        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+        try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* 무시 */ }
+      }
+
+      // ── 세션 ─────────────────────────────────────────
+      function loadSession() {
+        try {
+          const raw = localStorage.getItem(AUTH_KEY);
+          if (!raw) return null;
+          const s = JSON.parse(raw);
+          if (!s || !s.access_token || !s.refresh_token) return null;
+          return s;
+        } catch (e) { return null; }
+      }
+
+      function saveSession(payload) {
+        const session = {
+          access_token: payload.access_token,
+          refresh_token: payload.refresh_token,
+          expires_at: Date.now() + (Number(payload.expires_in) || 3600) * 1000
+        };
+        state.session = session;
+        try { localStorage.setItem(AUTH_KEY, JSON.stringify(session)); } catch (e) { /* 무시 */ }
+        return session;
+      }
+
+      function clearSession() {
+        state.session = null;
+        try { localStorage.removeItem(AUTH_KEY); } catch (e) { /* 무시 */ }
+      }
+
+      async function authPost(path, body) {
+        try {
+          const res = await fetch(AUTH_BASE + "/" + path, {
+            method: "POST",
+            headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+          });
+          let data = null;
+          try { data = await res.json(); } catch (e) { data = null; }
+          return { ok: res.ok, status: res.status, data: data };
+        } catch (e) {
+          return { ok: false, status: 0, data: null, network: true };
+        }
+      }
+
+      async function refreshSession() {
+        if (!state.session || !state.session.refresh_token) return false;
+        const r = await authPost("token?grant_type=refresh_token", { refresh_token: state.session.refresh_token });
+        if (r.ok && r.data && r.data.access_token) { saveSession(r.data); return true; }
+        return false;
+      }
+
+      async function ensureSession(force) {
+        if (!state.session) return false;
+        if (!force && state.session.expires_at - 60000 > Date.now()) return true;
+        const ok = await refreshSession();
+        if (ok) return true;
+        clearSession();
+        showLock("세션이 만료되었습니다. 비밀번호를 다시 입력해 주세요.");
+        return false;
+      }
+
+      // ── REST ─────────────────────────────────────────
+      async function restFetch(path, opts) {
+        const headers = {
+          apikey: SUPABASE_KEY,
+          Authorization: "Bearer " + (state.session ? state.session.access_token : ""),
+          "Content-Type": "application/json"
+        };
+        if (opts && opts.prefer) headers.Prefer = opts.prefer;
+        try {
+          const res = await fetch(REST_BASE + path, {
+            method: (opts && opts.method) || "GET",
+            headers: headers,
+            body: opts && opts.body !== undefined ? JSON.stringify(opts.body) : undefined
+          });
+          let data = null;
+          const txt = await res.text();
+          if (txt) { try { data = JSON.parse(txt); } catch (e) { data = null; } }
+          return { ok: res.ok, status: res.status, data: data };
+        } catch (e) {
+          return { ok: false, status: 0, data: null, network: true };
+        }
+      }
+
+      async function api(path, opts) {
+        if (!(await ensureSession())) return { ok: false, status: 401, data: null };
+        let res = await restFetch(path, opts);
+        if (res.status === 401) {
+          if (await ensureSession(true)) res = await restFetch(path, opts);
+        }
+        return res;
+      }
+
+      // ── 동기화 ───────────────────────────────────────
+      function setBadge(connected) {
+        const badge = el("dbBadge");
+        if (connected) {
+          badge.classList.remove("offline");
+          el("dbBadgeText").textContent = "실시간 동기화";
+          el("dbBadgeSub").textContent = "15초마다 자동 갱신 · " + fmtDateTime(new Date().toISOString());
+        } else {
+          badge.classList.add("offline");
+          el("dbBadgeText").textContent = "연결 대기";
+          el("dbBadgeSub").textContent = "Supabase DB 연결 중…";
+        }
+      }
+
+      async function fetchData(opts) {
+        if (state.syncing) return;
+        state.syncing = true;
+        const c = await api("/contents?select=*&order=publish_date.asc.nullslast,created_at.desc");
+        const i = await api("/ideas?select=*&order=created_at.desc");
+        state.syncing = false;
+
+        if (!c.ok || !i.ok) {
+          setBadge(false);
+          if (!c.ok && c.network) showToast("네트워크 연결을 확인해 주세요");
+          else if (!c.ok && c.status === 401) showToast("세션이 만료되었습니다");
+          else showToast("데이터를 불러오지 못했어요 (" + (c.status || i.status) + ")");
+          return;
+        }
+        state.contents = Array.isArray(c.data) ? c.data : [];
+        state.ideas = Array.isArray(i.data) ? i.data : [];
+        setBadge(true);
+        renderAll();
+        if (opts && opts.toast) showToast(opts.toast);
+      }
+
+      // ── 필터 ─────────────────────────────────────────
+      function inTrack(item) { return state.track === "전체" || item.track === state.track; }
+
+      function visibleContents() {
+        return state.contents.filter(function (c) {
+          return inTrack(c) && (state.status === "전체" || c.status === state.status);
+        });
+      }
+
+      function contentsOn(dateStr) {
+        return state.contents.filter(function (c) { return inTrack(c) && c.publish_date === dateStr; });
+      }
+
+      // ── 렌더 ─────────────────────────────────────────
+      function renderAll() {
+        renderStats();
+        renderContents();
+        renderIdeas();
+        renderCalendar();
+        renderDayPanel();
+      }
+
+      function renderStats() {
+        const list = state.contents.filter(inTrack);
+        el("statAll").textContent = list.length;
+        el("statActive").textContent = list.filter(function (c) { return c.status !== "발행완료"; }).length;
+        el("statDone").textContent = list.filter(function (c) { return c.status === "발행완료"; }).length;
+      }
+
+      function trackPill(track) {
+        const t = TRACK_META[track] || { label: track, cls: "st-plan" };
+        return '<span class="pill ' + t.cls + '">' + esc(t.label) + "</span>";
+      }
+
+      function statusPill(status) {
+        const s = STATUS_META[status] || { cls: "st-plan", emoji: "•" };
+        return '<span class="pill ' + s.cls + '">' + s.emoji + " " + esc(status) + "</span>";
+      }
+
+      function renderContents() {
+        const box = el("contentList");
+        const list = visibleContents();
+        if (!list.length) {
+          box.className = "";
+          box.innerHTML = '<div class="empty">아직 여기에 콘텐츠가 없어요.<br />오른쪽 위 <b>+ 새 콘텐츠</b>로 첫 글을 만들어 보세요.</div>';
+          return;
+        }
+        box.className = "cards-grid";
+        box.innerHTML = list.map(function (c) {
+          const body = (c.body || "").trim();
+          return '' +
+            '<article class="card content-card' + (c.status === "발행완료" ? " is-done" : "") + '" data-content-id="' + escAttr(c.id) + '" tabindex="0" role="button">' +
+              '<div class="card-top">' +
+                '<div class="badges">' + trackPill(c.track) + statusPill(c.status) + "</div>" +
+                '<span class="pill session">' + esc(c.channel || "기타") + "</span>" +
+              "</div>" +
+              '<h3 class="card-title">' + esc(c.title) + "</h3>" +
+              (body
+                ? '<p class="card-excerpt">' + esc(body) + "</p>"
+                : '<p class="card-sub"><span class="meta-label">본문</span>아직 비어 있어요</p>') +
+              (c.feedback ? '<p class="card-sub"><span class="meta-label">피드백</span>' + esc(c.feedback) + "</p>" : "") +
+              '<div class="card-foot">' +
+                "<span>" + (c.publish_date ? "📅 " + fmtDate(c.publish_date) : "📅 발행일 미정") + "</span>" +
+                "<span>" + esc(c.author || "숀파파") + "</span>" +
+              "</div>" +
+            "</article>";
+        }).join("");
+      }
+
+      function renderIdeas() {
+        const box = el("ideaList");
+        const list = state.ideas.filter(function (i) {
+          if (state.ideaFilter === "전체") return inTrack(i);
+          if (state.ideaFilter === "미사용") return inTrack(i) && !i.is_used;
+          if (state.ideaFilter === "사용됨") return inTrack(i) && i.is_used;
+          return i.track === state.ideaFilter;
+        });
+        if (!list.length) {
+          box.className = "";
+          box.innerHTML = '<div class="empty">아직 글감이 없어요.<br />위의 <b>소재 한 줄 메모</b>에 떠오르는 생각을 바로 적어 두세요.</div>';
+          return;
+        }
+        box.className = "cards-grid";
+        box.innerHTML = list.map(function (i) {
+          return '' +
+            '<article class="card" data-idea-id="' + escAttr(i.id) + '">' +
+              '<div class="card-top">' +
+                '<div class="badges">' + trackPill(i.track) +
+                  '<span class="pill ' + (i.is_used ? "st-done" : "st-plan") + '">' + (i.is_used ? "✅ 사용됨" : "💡 미사용") + "</span>" +
+                "</div>" +
+                '<span class="pill session">' + esc(i.author || "숀파파") + "</span>" +
+              "</div>" +
+              '<h3 class="card-title">' + esc(i.title) + "</h3>" +
+              (i.memo ? '<p class="card-excerpt">' + esc(i.memo) + "</p>" : "") +
+              (safeUrl(i.source_url)
+                ? '<a class="card-sub link-out" href="' + safeUrl(i.source_url) + '" target="_blank" rel="noopener noreferrer">🔗 ' + esc(shortUrl(i.source_url)) + "</a>"
+                : "") +
+              '<div class="card-foot">' +
+                "<span>" + fmtDateTime(i.created_at) + "</span>" +
+                '<div class="card-actions">' +
+                  '<button type="button" class="btn-ghost solid" data-idea-to-content="' + escAttr(i.id) + '">제작 보드로</button>' +
+                  '<button type="button" class="btn-ghost" data-idea-edit="' + escAttr(i.id) + '">수정</button>' +
+                  '<button type="button" class="btn-ghost danger" data-idea-del="' + escAttr(i.id) + '">삭제</button>' +
+                "</div>" +
+              "</div>" +
+            "</article>";
+        }).join("");
+      }
+
+      function escAttr(s) { return esc(s); }
+
+      function safeUrl(u) {
+        const v = String(u == null ? "" : u).trim();
+        return /^https?:\/\//i.test(v) ? escAttr(v) : "";
+      }
+
+      function renderCalendar() {
+        const parts = state.calMonth.split("-");
+        const y = Number(parts[0]);
+        const m = Number(parts[1]);
+        el("calMonthLabel").textContent = y + "년 " + m + "월";
+
+        const startDay = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+        const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
+        const today = todayStr();
+        const cells = [];
+
+        for (let i = 0; i < startDay; i++) cells.push('<div class="cal-cell is-blank"></div>');
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dateStr = y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+          const wd = (startDay + d - 1) % 7;
+          const items = contentsOn(dateStr);
+          const shown = items.slice(0, 2);
+          const badges = shown.map(function (c) {
+            const st = STATUS_META[c.status] || STATUS_META["기획"];
+            return '<span class="cal-badge ' + st.dot + '" title="' + escAttr(c.title) + '">' +
+              '<span class="b-dot"></span>' + esc(String(c.title || "").slice(0, 9)) + "</span>";
+          }).join("");
+          const more = items.length > shown.length ? '<span class="cal-more">+' + (items.length - shown.length) + "</span>" : "";
+          const cls = "cal-cell" +
+            (wd === 0 ? " is-sunday" : "") +
+            (dateStr === today ? " is-today" : "") +
+            (dateStr === state.selectedDate ? " is-selected" : "");
+          cells.push(
+            '<button type="button" class="' + cls + '" data-date="' + dateStr + '" aria-label="' + dateStr + '">' +
+              '<span class="cal-dayrow"><span class="cal-daynum">' + d + "</span></span>" +
+              '<span class="cal-badges">' + badges + more + "</span>" +
+            "</button>"
+          );
+        }
+
+        const tail = (7 - ((startDay + daysInMonth) % 7)) % 7;
+        for (let i = 0; i < tail; i++) cells.push('<div class="cal-cell is-blank"></div>');
+
+        el("calGrid").innerHTML = cells.join("");
+      }
+
+      function renderDayPanel() {
+        const panel = el("dayPanel");
+        const dateStr = state.selectedDate;
+        const items = contentsOn(dateStr);
+        const wd = weekdayOf(dateStr);
+        const isToday = dateStr === todayStr();
+
+        const head =
+          '<div class="day-head">' +
+            '<div>' +
+              '<div class="day-eyebrow">발행 예정 · ' + (state.track === "전체" ? "전체 트랙" : TRACK_META[state.track].label) + "</div>" +
+              '<h3 class="day-title">' + fmtDate(dateStr) + "</h3>" +
+            "</div>" +
+            '<div class="day-tags">' +
+              (isToday ? '<span class="today-tag">오늘</span>' : "") +
+              (wd === 0 ? '<span class="sunday-tag">일요일</span>' : "") +
+              '<span class="pill session">' + items.length + "건</span>" +
+              '<button type="button" class="btn-ghost solid" id="dayAddBtn">+ 이 날짜로 새 콘텐츠</button>' +
+            "</div>" +
+          "</div>";
+
+        const body = items.length
+          ? '<div class="day-list">' + items.map(function (c) {
+              const st = STATUS_META[c.status] || STATUS_META["기획"];
+              return '<button type="button" class="day-item" data-content-id="' + escAttr(c.id) + '">' +
+                '<span class="d-dot ' + st.dot + '"></span>' +
+                '<span class="day-item-title">' + esc(c.title) + "</span>" +
+                (TRACK_META[c.track] ? '<span class="pill ' + TRACK_META[c.track].cls + '">' + TRACK_META[c.track].emoji + "</span>" : "") +
+                '<span class="pill ' + st.cls + '">' + esc(c.status) + "</span>" +
+              "</button>";
+            }).join("") + "</div>"
+          : '<div class="empty">이 날짜에 잡힌 발행이 없어요.<br />위 버튼으로 바로 등록할 수 있어요.</div>';
+
+        panel.innerHTML = head + body;
+      }
+
+      // ── 모달 ─────────────────────────────────────────
+      function openModal(id) {
+        const m = el(id);
+        m.classList.add("open");
+        m.setAttribute("aria-hidden", "false");
+      }
+
+      function closeModal(id) {
+        const m = el(id);
+        m.classList.remove("open");
+        m.setAttribute("aria-hidden", "true");
+      }
+
+      function anyModalOpen() {
+        return !!document.querySelector(".modal-backdrop.open");
+      }
+
+      function closeTopModal() {
+        const open = document.querySelectorAll(".modal-backdrop.open");
+        if (open.length) closeModal(open[open.length - 1].id);
+      }
+
+      // ── 콘텐츠 작성/수정 ─────────────────────────────
+      function syncAuthorChips() {
+        const v = el("cAuthor").value.trim();
+        const chips = el("authorChips").querySelectorAll(".option-chip");
+        for (let i = 0; i < chips.length; i++) {
+          chips[i].classList.toggle("active", chips[i].getAttribute("data-author") === v);
+        }
+      }
+
+      function openContentModal(opts) {
+        opts = opts || {};
+        const c = opts.content || null;
+        state.pendingIdeaId = opts.ideaId || null;
+        el("contentModalTitle").textContent = c ? "콘텐츠 수정" : "새 콘텐츠";
+        el("cId").value = c ? c.id : "";
+        const track = c ? c.track : (opts.track || (state.track !== "전체" ? state.track : "이슈 SNS"));
+        el("cTrack").value = track;
+        el("cChannel").value = c ? (c.channel || CHANNEL_DEFAULT[track]) : (opts.channel || CHANNEL_DEFAULT[track] || "기타");
+        el("cTitle").value = c ? c.title : (opts.title || "");
+        el("cStatus").value = c ? c.status : (opts.status || "기획");
+        el("cAuthor").value = c ? (c.author || "숀파파") : (opts.author || "숀파파");
+        el("cDate").value = c ? (c.publish_date || "") : (opts.publish_date || "");
+        el("cBody").value = c ? (c.body || "") : (opts.body || "");
+        el("cFeedback").value = c ? (c.feedback || "") : "";
+        el("cLink").value = c ? (c.link || "") : "";
+        syncAuthorChips();
+        openModal("contentModalBackdrop");
+        setTimeout(function () { el("cTitle").focus(); }, 80);
+      }
+
+      async function saveContent(ev) {
+        ev.preventDefault();
+        const id = el("cId").value;
+        const payload = {
+          track: el("cTrack").value,
+          channel: el("cChannel").value,
+          title: el("cTitle").value.trim(),
+          status: el("cStatus").value,
+          author: el("cAuthor").value.trim() || "숀파파",
+          publish_date: el("cDate").value || null,
+          body: el("cBody").value,
+          feedback: el("cFeedback").value,
+          link: el("cLink").value.trim() || null
+        };
+        if (!payload.title) { showToast("제목을 입력해 주세요"); el("cTitle").focus(); return; }
+
+        const btn = el("contentSaveBtn");
+        btn.disabled = true;
+        btn.textContent = "저장 중…";
+        const res = id
+          ? await api("/contents?id=eq." + encodeURIComponent(id), { method: "PATCH", body: payload, prefer: "return=representation" })
+          : await api("/contents", { method: "POST", body: payload, prefer: "return=representation" });
+        btn.disabled = false;
+        btn.textContent = "저장";
+
+        if (!res.ok) {
+          showToast(id ? "수정에 실패했어요 (" + res.status + ")" : "등록에 실패했어요 (" + res.status + ")");
+          return;
+        }
+
+        const ideaId = state.pendingIdeaId;
+        state.pendingIdeaId = null;
+        if (payload.publish_date) state.selectedDate = payload.publish_date;
+        closeModal("contentModalBackdrop");
+        await fetchData();
+
+        if (ideaId) {
+          const r2 = await api("/ideas?id=eq." + encodeURIComponent(ideaId), {
+            method: "PATCH", body: { is_used: true }, prefer: "return=minimal"
+          });
+          if (r2.ok) await fetchData();
+        }
+        showToast(id ? "수정했어요 ✨" : (ideaId ? "글감을 콘텐츠로 옮겼어요 ✨" : "새 콘텐츠를 등록했어요 ✨"));
+      }
+
+      // ── 상세 ─────────────────────────────────────────
+      function openDetail(id) {
+        const c = state.contents.find(function (x) { return x.id === id; });
+        if (!c) return;
+        state.detailId = id;
+        state.deleteArmedUntil = 0;
+
+        el("detailTitle").textContent = c.title;
+        el("detailPills").innerHTML = trackPill(c.track) + statusPill(c.status) +
+          '<span class="pill session">' + esc(c.channel || "기타") + "</span>";
+
+        const body = (c.body || "").trim();
+        el("detailBody").textContent = body || "본문이 아직 비어 있어요. ‘수정’에서 채워 넣을 수 있어요.";
+        el("detailBody").classList.toggle("is-empty", !body);
+
+        const fb = (c.feedback || "").trim();
+        el("detailFeedbackWrap").style.display = fb ? "" : "none";
+        el("detailFeedback").textContent = fb;
+
+        el("detailMeta").innerHTML =
+          "<div><b>작성자</b>" + esc(c.author || "숀파파") + "</div>" +
+          "<div><b>발행 예정일</b>" + (c.publish_date ? esc(fmtDate(c.publish_date)) : "미정") + "</div>" +
+          "<div><b>등록</b>" + esc(fmtDateTime(c.created_at)) + "</div>" +
+          "<div><b>최근 수정</b>" + esc(fmtDateTime(c.updated_at)) + "</div>" +
+          (safeUrl(c.link) ? '<div style="grid-column:1 / -1"><b>발행 링크</b><a href="' + safeUrl(c.link) + '" target="_blank" rel="noopener noreferrer">' + esc(shortUrl(c.link)) + " ↗</a></div>" : "");
+
+        el("detailCopyBtn").disabled = !body;
+        el("detailDeleteBtn").textContent = "🗑 삭제";
+        el("detailDeleteBtn").classList.remove("solid");
+        openModal("detailModalBackdrop");
+      }
+
+      async function copyDetailBody() {
+        const c = state.contents.find(function (x) { return x.id === state.detailId; });
+        if (!c || !(c.body || "").trim()) return;
+        const text = c.body;
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("본문을 복사했어요 📋");
+        } catch (e) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.top = "-1000px";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          let done = false;
+          try { done = document.execCommand("copy"); } catch (err) { done = false; }
+          document.body.removeChild(ta);
+          showToast(done ? "본문을 복사했어요 📋" : "복사하지 못했어요");
+        }
+      }
+
+      async function deleteDetailContent() {
+        const btn = el("detailDeleteBtn");
+        const now = Date.now();
+        if (now > state.deleteArmedUntil) {
+          state.deleteArmedUntil = now + 4000;
+          btn.textContent = "정말 삭제할까요?";
+          btn.classList.add("solid");
+          setTimeout(function () {
+            if (Date.now() > state.deleteArmedUntil) {
+              btn.textContent = "🗑 삭제";
+              btn.classList.remove("solid");
+            }
+          }, 4200);
+          return;
+        }
+        state.deleteArmedUntil = 0;
+        const id = state.detailId;
+        btn.disabled = true;
+        const res = await api("/contents?id=eq." + encodeURIComponent(id), { method: "DELETE", prefer: "return=minimal" });
+        btn.disabled = false;
+        if (!res.ok) { showToast("삭제에 실패했어요 (" + res.status + ")"); return; }
+        closeModal("detailModalBackdrop");
+        await fetchData();
+        showToast("삭제했어요");
+      }
+
+      // ── 글감 ─────────────────────────────────────────
+      async function addQuickIdea(ev) {
+        ev.preventDefault();
+        const title = el("quickTitle").value.trim();
+        if (!title) { el("quickTitle").focus(); return; }
+        const btn = el("quickAddBtn");
+        btn.disabled = true;
+        const res = await api("/ideas", {
+          method: "POST",
+          prefer: "return=representation",
+          body: {
+            track: state.quickTrack,
+            title: title,
+            memo: el("quickMemo").value.trim(),
+            source_url: el("quickSource").value.trim() || null,
+            author: "숀파파"
+          }
+        });
+        btn.disabled = false;
+        if (!res.ok) { showToast("소재를 추가하지 못했어요 (" + res.status + ")"); return; }
+        el("quickTitle").value = "";
+        el("quickMemo").value = "";
+        el("quickSource").value = "";
+        await fetchData();
+        showToast("소재를 저장했어요 💡");
+      }
+
+      function openIdeaModal(id) {
+        const i = state.ideas.find(function (x) { return x.id === id; });
+        if (!i) return;
+        el("iId").value = i.id;
+        el("iTrack").value = i.track;
+        el("iTitle").value = i.title;
+        el("iMemo").value = i.memo || "";
+        el("iSource").value = i.source_url || "";
+        el("iAuthor").value = i.author || "숀파파";
+        el("iUsed").checked = !!i.is_used;
+        openModal("ideaModalBackdrop");
+        setTimeout(function () { el("iTitle").focus(); }, 80);
+      }
+
+      async function saveIdea(ev) {
+        ev.preventDefault();
+        const id = el("iId").value;
+        const payload = {
+          track: el("iTrack").value,
+          title: el("iTitle").value.trim(),
+          memo: el("iMemo").value,
+          source_url: el("iSource").value.trim() || null,
+          author: el("iAuthor").value.trim() || "숀파파",
+          is_used: el("iUsed").checked
+        };
+        if (!payload.title) { showToast("제목을 입력해 주세요"); return; }
+        const btn = el("ideaSaveBtn");
+        btn.disabled = true;
+        const res = await api("/ideas?id=eq." + encodeURIComponent(id), { method: "PATCH", body: payload, prefer: "return=representation" });
+        btn.disabled = false;
+        if (!res.ok) { showToast("수정에 실패했어요 (" + res.status + ")"); return; }
+        closeModal("ideaModalBackdrop");
+        await fetchData();
+        showToast("글감을 수정했어요");
+      }
+
+      async function deleteIdea(id, btn) {
+        if (!btn.dataset.armed) {
+          btn.dataset.armed = "1";
+          const original = btn.textContent;
+          btn.textContent = "정말?";
+          setTimeout(function () { btn.dataset.armed = ""; btn.textContent = original; }, 3500);
+          return;
+        }
+        btn.disabled = true;
+        const res = await api("/ideas?id=eq." + encodeURIComponent(id), { method: "DELETE", prefer: "return=minimal" });
+        btn.disabled = false;
+        if (!res.ok) { showToast("삭제에 실패했어요 (" + res.status + ")"); return; }
+        await fetchData();
+        showToast("글감을 삭제했어요");
+      }
+
+      function ideaToContent(id) {
+        const i = state.ideas.find(function (x) { return x.id === id; });
+        if (!i) return;
+        openContentModal({
+          ideaId: i.id,
+          track: i.track,
+          title: i.title,
+          body: i.memo || "",
+          author: i.author || "숀파파",
+          status: "기획",
+          publish_date: state.selectedDate && state.tab === "calendar" ? state.selectedDate : ""
+        });
+      }
+
+      // ── 탭 / 필터 ────────────────────────────────────
+      function setTab(tab) {
+        state.tab = tab;
+        const map = { produce: "panelProduce", ideas: "panelIdeas", calendar: "panelCalendar" };
+        const btnMap = { produce: "tabProduce", ideas: "tabIdeas", calendar: "tabCalendar" };
+        Object.keys(map).forEach(function (k) {
+          el(map[k]).classList.toggle("hidden", k !== tab);
+          const b = el(btnMap[k]);
+          b.classList.toggle("active", k === tab);
+          b.setAttribute("aria-selected", k === tab ? "true" : "false");
+        });
+        el("statusFilters").classList.toggle("hidden", tab !== "produce");
+      }
+
+      function setTrack(track) {
+        state.track = track;
+        const chips = el("trackChips").querySelectorAll(".chip");
+        for (let i = 0; i < chips.length; i++) {
+          chips[i].classList.toggle("active", chips[i].getAttribute("data-track") === track);
+        }
+        renderStats();
+        renderContents();
+        renderIdeas();
+        renderCalendar();
+        renderDayPanel();
+      }
+
+      function setStatus(status) {
+        state.status = status;
+        const chips = el("statusFilters").querySelectorAll(".chip");
+        for (let i = 0; i < chips.length; i++) {
+          chips[i].classList.toggle("active", chips[i].getAttribute("data-status") === status);
+        }
+        renderContents();
+      }
+
+      function setIdeaFilter(f) {
+        state.ideaFilter = f;
+        const chips = el("ideaFilters").querySelectorAll(".chip");
+        for (let i = 0; i < chips.length; i++) {
+          chips[i].classList.toggle("active", chips[i].getAttribute("data-idea-filter") === f);
+        }
+        renderIdeas();
+      }
+
+      // ── 잠금 / 해제 ──────────────────────────────────
+      function showLock(message) {
+        el("lockScreen").style.display = "flex";
+        el("appWrap").classList.add("hidden");
+        el("lockError").textContent = message || "";
+        state.contents = [];
+        state.ideas = [];
+        setBadge(false);
+        setTimeout(function () { el("lockPassword").focus(); }, 120);
+      }
+
+      function showApp() {
+        el("lockScreen").style.display = "none";
+        el("appWrap").classList.remove("hidden");
+        el("lockError").textContent = "";
+      }
+
+      async function doUnlock(ev) {
+        ev.preventDefault();
+        const pw = el("lockPassword").value;
+        if (!pw) return;
+        const btn = el("lockSubmit");
+        btn.disabled = true;
+        btn.textContent = "확인 중…";
+        el("lockError").textContent = "";
+        const r = await authPost("token?grant_type=password", { email: BOARD_EMAIL, password: pw });
+        btn.disabled = false;
+        btn.textContent = "잠금 해제";
+
+        if (r.ok && r.data && r.data.access_token) {
+          saveSession(r.data);
+          el("lockPassword").value = "";
+          showApp();
+          await fetchData();
+          return;
+        }
+        if (r.network) {
+          el("lockError").textContent = "네트워크에 연결하지 못했습니다.";
+          return;
+        }
+        if (r.status === 400 || r.status === 401) {
+          el("lockError").textContent = "비밀번호가 맞지 않습니다.";
+        } else {
+          el("lockError").textContent = "연결에 실패했습니다 (" + r.status + "). 잠시 후 다시 시도해 주세요.";
+        }
+        el("lockPassword").select();
+      }
+
+      async function lockNow() {
+        clearSession();
+        showLock("");
+        showToast("잠갔어요 🔒");
+      }
+
+      // ── 이벤트 ───────────────────────────────────────
+      function bindEvents() {
+        el("lockForm").addEventListener("submit", doUnlock);
+        el("lockBtn").addEventListener("click", lockNow);
+        el("themeBtn").addEventListener("click", toggleTheme);
+        el("dbBadge").addEventListener("click", function () { if (state.session) fetchData(); });
+
+        el("tabProduce").addEventListener("click", function () { setTab("produce"); });
+        el("tabIdeas").addEventListener("click", function () { setTab("ideas"); });
+        el("tabCalendar").addEventListener("click", function () { setTab("calendar"); });
+
+        el("btnAddContent").addEventListener("click", function () {
+          openContentModal(state.tab === "calendar" ? { publish_date: state.selectedDate } : {});
+        });
+
+        el("trackChips").addEventListener("click", function (ev) {
+          const b = ev.target.closest(".chip");
+          if (b) setTrack(b.getAttribute("data-track"));
+        });
+
+        el("statusFilters").addEventListener("click", function (ev) {
+          const b = ev.target.closest(".chip");
+          if (b) setStatus(b.getAttribute("data-status"));
+        });
+
+        el("contentList").addEventListener("click", function (ev) {
+          const card = ev.target.closest("[data-content-id]");
+          if (card) openDetail(card.getAttribute("data-content-id"));
+        });
+        el("contentList").addEventListener("keydown", function (ev) {
+          if (ev.key !== "Enter" && ev.key !== " ") return;
+          const card = ev.target.closest("[data-content-id]");
+          if (card) { ev.preventDefault(); openDetail(card.getAttribute("data-content-id")); }
+        });
+
+        el("ideaList").addEventListener("click", function (ev) {
+          const toContent = ev.target.closest("[data-idea-to-content]");
+          if (toContent) { ideaToContent(toContent.getAttribute("data-idea-to-content")); return; }
+          const edit = ev.target.closest("[data-idea-edit]");
+          if (edit) { openIdeaModal(edit.getAttribute("data-idea-edit")); return; }
+          const del = ev.target.closest("[data-idea-del]");
+          if (del) { deleteIdea(del.getAttribute("data-idea-del"), del); return; }
+        });
+
+        el("ideaFilters").addEventListener("click", function (ev) {
+          const b = ev.target.closest(".chip");
+          if (b) setIdeaFilter(b.getAttribute("data-idea-filter"));
+        });
+
+        el("quickTrackChips").addEventListener("click", function (ev) {
+          const b = ev.target.closest(".option-chip");
+          if (!b) return;
+          state.quickTrack = b.getAttribute("data-quick-track");
+          el("quickTrackChips").querySelectorAll(".option-chip").forEach(function (c) {
+            c.classList.toggle("active", c === b);
+          });
+        });
+
+        el("ideaQuickForm").addEventListener("submit", addQuickIdea);
+
+        // 달력
+        el("calPrev").addEventListener("click", function () {
+          state.calMonth = shiftMonth(state.calMonth, -1);
+          renderCalendar();
+        });
+        el("calNext").addEventListener("click", function () {
+          state.calMonth = shiftMonth(state.calMonth, 1);
+          renderCalendar();
+        });
+        el("calToday").addEventListener("click", function () {
+          state.calMonth = todayStr().slice(0, 7);
+          state.selectedDate = todayStr();
+          renderCalendar();
+          renderDayPanel();
+        });
+        el("calGrid").addEventListener("click", function (ev) {
+          const cell = ev.target.closest(".cal-cell[data-date]");
+          if (!cell) return;
+          state.selectedDate = cell.getAttribute("data-date");
+          renderCalendar();
+          renderDayPanel();
+        });
+        el("dayPanel").addEventListener("click", function (ev) {
+          const add = ev.target.closest("#dayAddBtn");
+          if (add) { openContentModal({ publish_date: state.selectedDate }); return; }
+          const item = ev.target.closest("[data-content-id]");
+          if (item) openDetail(item.getAttribute("data-content-id"));
+        });
+
+        // 콘텐츠 모달
+        el("contentForm").addEventListener("submit", saveContent);
+        el("contentCancelBtn").addEventListener("click", function () { closeModal("contentModalBackdrop"); });
+        el("contentModalClose").addEventListener("click", function () { closeModal("contentModalBackdrop"); });
+        el("cTrack").addEventListener("change", function () {
+          if (!el("cId").value) {
+            el("cChannel").value = CHANNEL_DEFAULT[el("cTrack").value] || "기타";
+          }
+        });
+        el("authorChips").addEventListener("click", function (ev) {
+          const b = ev.target.closest(".option-chip");
+          if (!b) return;
+          el("cAuthor").value = b.getAttribute("data-author");
+          syncAuthorChips();
+        });
+        el("cAuthor").addEventListener("input", syncAuthorChips);
+
+        // 상세 모달
+        el("detailModalClose").addEventListener("click", function () { closeModal("detailModalBackdrop"); });
+        el("detailCloseBtn").addEventListener("click", function () { closeModal("detailModalBackdrop"); });
+        el("detailCopyBtn").addEventListener("click", copyDetailBody);
+        el("detailDeleteBtn").addEventListener("click", deleteDetailContent);
+        el("detailEditBtn").addEventListener("click", function () {
+          const c = state.contents.find(function (x) { return x.id === state.detailId; });
+          if (!c) return;
+          closeModal("detailModalBackdrop");
+          openContentModal({ content: c });
+        });
+
+        // 글감 모달
+        el("ideaForm").addEventListener("submit", saveIdea);
+        el("ideaCancelBtn").addEventListener("click", function () { closeModal("ideaModalBackdrop"); });
+        el("ideaModalClose").addEventListener("click", function () { closeModal("ideaModalBackdrop"); });
+
+        // 바깥 클릭 / ESC
+        document.querySelectorAll(".modal-backdrop").forEach(function (b) {
+          b.addEventListener("mousedown", function (ev) {
+            if (ev.target === b) closeModal(b.id);
+          });
+        });
+        document.addEventListener("keydown", function (ev) {
+          if (ev.key === "Escape" && anyModalOpen()) closeTopModal();
+        });
+      }
+
+      // ── 부팅 ─────────────────────────────────────────
+      async function boot() {
+        initTheme();
+        bindEvents();
+        setTab(state.tab);
+        setTrack(state.track);
+        setStatus(state.status);
+
+        setInterval(function () {
+          if (state.session && !document.hidden && !anyModalOpen()) fetchData();
+        }, POLL_MS);
+
+        document.addEventListener("visibilitychange", function () {
+          if (!document.hidden && state.session) fetchData();
+        });
+
+        const saved = loadSession();
+        if (saved) {
+          state.session = saved;
+          if (await ensureSession()) {
+            showApp();
+            await fetchData();
+          }
+          return;
+        }
+        showLock("");
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
