@@ -2423,7 +2423,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
       background: transparent;
       color: var(--muted);
       font: inherit;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 800;
       letter-spacing: -0.01em;
       padding: 9px 8px;
@@ -4458,7 +4458,8 @@ html[data-theme="dark"] .cal-cell.is-selected {
           html += '<div class="pv-ig-media reels">';
           if (imgs.length) html += '<img class="pv-reel-cover" data-img-path="' + escAttr(imgs[0].path) + '" alt="' + escAttr(imgs[0].name || "") + '" />';
           else html += '<div class="pv-media-empty">🖼️ 커버 이미지가 아직 없어요</div>';
-          html += '<div class="pv-shade"></div><span class="pv-reel-tag">릴스</span><div class="pv-play">▶</div>' +
+          html += '<div class="pv-shade"></div><span class="pv-reel-tag">릴스</span>' +
+            (imgs.length ? '<div class="pv-play">▶</div>' : "") +
             '<div class="pv-reel-rail"><span>♡</span><span>💬</span><span>✈</span><span>•••</span></div>' +
             '<div class="pv-reel-caption"><b>content_studio</b>' + caption + "</div></div>";
           html += '<div class="pv-ig-actions">' + PV_ICONS.heart + PV_ICONS.comment + PV_ICONS.send +
