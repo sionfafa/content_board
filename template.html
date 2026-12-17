@@ -38,6 +38,10 @@
     .link-out { display: inline-block; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line-strong); word-break: break-all; }
     .link-out:hover { border-bottom-color: var(--ink); }
 
+    @media (min-width: 760px) {
+      .cards-grid { align-items: start; }
+    }
+
     /* 트랙 배지 */
     .pill.track-issue {
       background-color: #FFF3E6;
@@ -751,6 +755,13 @@
         return String(u || "").replace(/^https?:\/\//, "").replace(/\/$/, "").slice(0, 42);
       }
 
+      function excerpt(text, limit) {
+        const s = String(text || "").trim();
+        const max = limit || 190;
+        if (s.length <= max) return s;
+        return s.slice(0, max).replace(/\s+$/, "") + "…";
+      }
+
       function showToast(msg) {
         const t = el("toast");
         t.textContent = msg;
@@ -963,7 +974,7 @@
               "</div>" +
               '<h3 class="card-title">' + esc(c.title) + "</h3>" +
               (body
-                ? '<p class="card-excerpt">' + esc(body) + "</p>"
+                ? '<p class="card-excerpt">' + esc(excerpt(body)) + "</p>"
                 : '<p class="card-sub"><span class="meta-label">본문</span>아직 비어 있어요</p>') +
               (c.feedback ? '<p class="card-sub"><span class="meta-label">피드백</span>' + esc(c.feedback) + "</p>" : "") +
               '<div class="card-foot">' +
@@ -998,7 +1009,7 @@
                 '<span class="pill session">' + esc(i.author || "숀파파") + "</span>" +
               "</div>" +
               '<h3 class="card-title">' + esc(i.title) + "</h3>" +
-              (i.memo ? '<p class="card-excerpt">' + esc(i.memo) + "</p>" : "") +
+              (i.memo ? '<p class="card-excerpt">' + esc(excerpt(i.memo, 140)) + "</p>" : "") +
               (safeUrl(i.source_url)
                 ? '<a class="card-sub link-out" href="' + safeUrl(i.source_url) + '" target="_blank" rel="noopener noreferrer">🔗 ' + esc(shortUrl(i.source_url)) + "</a>"
                 : "") +
