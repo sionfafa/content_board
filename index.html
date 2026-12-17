@@ -2128,6 +2128,43 @@ html[data-theme="dark"] .cal-cell.is-selected {
 
     .card-thumbs .thumb.loaded { opacity: 1; }
 
+    /* ── 동영상: 카드 썸네일 타일 ── */
+    .card-thumbs .thumb-vid {
+      position: relative;
+      flex: 1 1 0;
+      min-width: 0;
+      height: 74px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #111114;
+      border: 1px solid var(--line);
+    }
+
+    .card-thumbs .thumb-vid video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .vid-badge {
+      position: absolute;
+      left: 5px;
+      top: 5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(12, 12, 14, 0.72);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1.4;
+      letter-spacing: 0.2px;
+      pointer-events: none;
+    }
+
     .card-thumbs .thumb-more {
       flex: 0 0 auto;
       width: 62px;
@@ -2183,6 +2220,14 @@ html[data-theme="dark"] .cal-cell.is-selected {
 
     .img-tile img.loaded { opacity: 1; }
 
+    .img-tile video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      background: #000;
+    }
+
     .img-tile .img-name {
       position: absolute;
       left: 0;
@@ -2220,7 +2265,8 @@ html[data-theme="dark"] .cal-cell.is-selected {
       background: var(--surface-2);
     }
 
-    .img-edit-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .img-edit-item img,
+    .img-edit-item video { width: 100%; height: 100%; object-fit: cover; display: block; background: #000; }
 
     .img-edit-item button {
       position: absolute;
@@ -2288,7 +2334,8 @@ html[data-theme="dark"] .cal-cell.is-selected {
 
     .lightbox-figure { max-width: min(1080px, 94vw); margin: 0; }
 
-    .lightbox img {
+    .lightbox img,
+    .lightbox video {
       max-width: 100%;
       max-height: 76vh;
       object-fit: contain;
@@ -2297,6 +2344,8 @@ html[data-theme="dark"] .cal-cell.is-selected {
       margin: 0 auto;
       background: #111;
     }
+
+    .lightbox video { width: auto; background: #000; }
 
     .lightbox-cap {
       display: flex;
@@ -2545,6 +2594,21 @@ html[data-theme="dark"] .cal-cell.is-selected {
       border-radius: 3px;
     }
 
+    .pv-hero video,
+    .pv-img video {
+      width: 100%;
+      display: block;
+      background: #000;
+      border-radius: 3px;
+    }
+
+    .pv-vid-cap {
+      margin-top: 7px;
+      font-size: 12px;
+      color: #8B95A1;
+      line-height: 1.5;
+    }
+
     .pv-p {
       margin: 0 0 18px;
       font-size: 15.5px;
@@ -2722,7 +2786,8 @@ html[data-theme="dark"] .cal-cell.is-selected {
 
     .pv-slide { flex: 0 0 100%; height: 100%; }
 
-    .pv-slide img {
+    .pv-slide img,
+    .pv-slide video {
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -2730,7 +2795,11 @@ html[data-theme="dark"] .cal-cell.is-selected {
       background: #E5E8EB;
     }
 
+    .pv-slide video { background: #000; }
+
     .pv-reel-cover { width: 100%; height: 100%; object-fit: cover; display: block; background: #E5E8EB; }
+
+    .pv-reel-cover.vid { background: #000; }
 
     .pv-nav {
       position: absolute;
@@ -2908,6 +2977,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
 
     .pv-th-media { border-radius: 12px; overflow: hidden; border: 1px solid rgba(0, 0, 0, 0.08); margin-bottom: 10px; }
     .pv-th-media img { width: 100%; display: block; background: #F2F4F6; }
+    .pv-th-media video { width: 100%; display: block; background: #000; }
 
     .pv-th-actions { display: flex; align-items: center; gap: 16px; color: #262626; font-size: 14px; padding: 2px 0 6px; }
 
@@ -3119,11 +3189,12 @@ html[data-theme="dark"] .cal-cell.is-selected {
           <input type="text" id="cAuthor" placeholder="작성자" />
         </div>
         <div class="field">
-          <span class="field-label">이미지 <span style="font-weight:600;color:var(--faint);">(여러 장 첨부 가능)</span></span>
+          <span class="field-label">사진 · 동영상 <span style="font-weight:600;color:var(--faint);">(여러 개 첨부 가능)</span></span>
           <div class="img-edit-grid" id="cImageList"></div>
-          <label class="uploader" for="cImageInput">🖼️ + 이미지 첨부</label>
-          <input type="file" id="cImageInput" accept="image/png,image/jpeg,image/webp,image/gif" multiple style="display:none;" />
+          <label class="uploader" for="cImageInput">🖼️🎬 + 사진·동영상 첨부</label>
+          <input type="file" id="cImageInput" accept="image/*,video/*" multiple style="display:none;" />
           <div class="upload-progress" id="cImageProgress"></div>
+          <p class="img-hint">사진은 10MB, 동영상은 50MB까지 (mp4·mov·webm) · 저장을 누르면 함께 업로드됩니다.</p>
         </div>
         <div class="field">
           <label for="cBody">본문 · 스크립트</label>
@@ -3171,7 +3242,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
           <div id="detailImagesWrap" style="display:none;">
             <div class="detail-section-label" id="detailImagesLabel">이미지</div>
             <div class="img-grid" id="detailImages"></div>
-            <p class="img-hint">🖼️ 이미지를 누르면 크게 볼 수 있어요. 크게 본 화면의 <b>⬇ 저장</b>으로 내려받아 본문과 함께 블로그·인스타에 올리면 됩니다. (← → 키로 넘길 수 있어요)</p>
+            <p class="img-hint">🖼️ 사진·🎬 동영상을 누르면 크게 볼 수 있어요. 크게 본 화면에서는 동영상이 바로 재생되고, <b>⬇ 저장</b>으로 내려받아 블로그·인스타에 올릴 수 있습니다. (← → 키로 넘길 수 있어요)</p>
           </div>
         </div>
 
@@ -3252,6 +3323,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
     <button type="button" class="lightbox-nav next" id="lightboxNext" aria-label="다음 이미지">›</button>
     <figure class="lightbox-figure">
       <img id="lightboxImg" alt="" />
+      <video id="lightboxVideo" controls playsinline preload="metadata" style="display:none;" aria-label="동영상 재생"></video>
       <figcaption class="lightbox-cap">
         <span class="lb-name" id="lightboxName"></span>
         <span style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -3276,6 +3348,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
       const STORAGE_BASE = SUPABASE_URL + "/storage/v1";
       const BUCKET = "content-images";
       const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+      const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
       const BOARD_EMAIL = "creator@content-board.com";
       const AUTH_KEY = "contentBoardAuth_v1";
       const THEME_KEY = "contentBoardTheme_v1";
@@ -3398,6 +3471,37 @@ html[data-theme="dark"] .cal-cell.is-selected {
         return arr.filter(function (x) { return x && typeof x.path === "string" && x.path; });
       }
 
+      // 동영상 판별: 저장된 type(MIME) 우선, 없으면 확장자 (기존 데이터 호환)
+      function isVideoEntry(im) {
+        if (!im) return false;
+        const t = String(im.type || "").toLowerCase();
+        if (t.indexOf("video/") === 0) return true;
+        if (t.indexOf("image/") === 0) return false;
+        return /\.(mp4|m4v|mov|webm|ogv|ogg|qt)$/i.test(String(im.path || im.name || ""));
+      }
+
+      function mediaCounts(list) {
+        list = Array.isArray(list) ? list : [];
+        const v = list.filter(isVideoEntry).length;
+        return { images: list.length - v, videos: v };
+      }
+
+      function mediaCountPill(list) {
+        const n = mediaCounts(list);
+        const parts = [];
+        if (n.images) parts.push("🖼️ " + n.images + "장");
+        if (n.videos) parts.push("🎬 " + n.videos + "개");
+        return parts.length ? '<span class="pill img-count">' + parts.join(" · ") + "</span>" : "";
+      }
+
+      function mediaCountText(list) {
+        const n = mediaCounts(list);
+        const parts = [];
+        if (n.images) parts.push("사진 " + n.images + "장");
+        if (n.videos) parts.push("동영상 " + n.videos + "개");
+        return parts.join(" · ");
+      }
+
       async function storageRequest(path, opts) {
         opts = opts || {};
         if (!(await ensureSession())) return { ok: false, status: 401 };
@@ -3458,6 +3562,28 @@ html[data-theme="dark"] .cal-cell.is-selected {
             node.classList.add("loaded");
             node.setAttribute("data-img-loaded", path);
           });
+        });
+        hydrateVideoEls(root);
+      }
+
+      // 동영상도 같은 비공개 버킷 경로를 토큰으로 받아 Blob URL로 재생
+      function hydrateVideoEls(root) {
+        const nodes = root ? root.querySelectorAll("[data-vid-path]") : [];
+        Array.prototype.forEach.call(nodes, function (node) {
+          const path = node.getAttribute("data-vid-path");
+          if (!path || node.getAttribute("data-vid-loaded") === path) return;
+          const apply = function (url) {
+            if (!url) { node.classList.add("failed"); return; }
+            node.src = url;
+            node.classList.add("loaded");
+            node.setAttribute("data-vid-loaded", path);
+            if (node.hasAttribute("autoplay")) {
+              try { const p = node.play(); if (p && p.catch) p.catch(function () { /* 무시 */ }); } catch (e) { /* 무시 */ }
+            }
+          };
+          const entry = imageEntry(path);
+          if (entry.url) { apply(entry.url); return; }
+          entry.promise.then(apply);
         });
       }
 
@@ -3697,7 +3823,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
             '<article class="card content-card' + (statusMatches(c.status, "완료") ? " is-done" : "") + '" data-content-id="' + escAttr(c.id) + '" tabindex="0" role="button">' +
               '<div class="card-top">' +
                 '<div class="badges">' + trackPill(c.track) + statusPill(c.status) +
-                  (imgs.length ? '<span class="pill img-count">🖼️ ' + imgs.length + "장</span>" : "") + "</div>" +
+                  mediaCountPill(imgs) + "</div>" +
                 '<span class="pill session">' + esc(c.channel || "기타") + "</span>" +
               "</div>" +
               '<h3 class="card-title">' + esc(c.title) + "</h3>" +
@@ -3719,6 +3845,12 @@ html[data-theme="dark"] .cal-cell.is-selected {
         const shown = imgs.slice(0, 3);
         const rest = imgs.length - shown.length;
         return '<div class="card-thumbs">' + shown.map(function (im) {
+          if (isVideoEntry(im)) {
+            return '<span class="thumb-vid">' +
+              '<video data-vid-path="' + escAttr(im.path) + '" muted playsinline preload="metadata" aria-label="' + escAttr(im.name || "동영상") + '"></video>' +
+              '<span class="vid-badge">🎬 동영상</span>' +
+            "</span>";
+          }
           return '<img class="thumb" data-img-path="' + escAttr(im.path) + '" alt="' + escAttr(im.name || "") + '" loading="lazy" />';
         }).join("") + (rest > 0 ? '<span class="thumb-more">+' + rest + "</span>" : "") + "</div>";
       }
@@ -3909,42 +4041,64 @@ html[data-theme="dark"] .cal-cell.is-selected {
       function renderEditImages() {
         const box = el("cImageList");
         const saved = state.editImages.map(function (im, i) {
+          const media = isVideoEntry(im)
+            ? '<video data-vid-path="' + escAttr(im.path) + '" muted playsinline preload="metadata" aria-label="' + escAttr(im.name || "동영상") + '"></video><span class="pending-tag" style="background:rgba(17,17,19,.78);">🎬 동영상</span>'
+            : '<img data-img-path="' + escAttr(im.path) + '" alt="' + escAttr(im.name || "") + '" />';
           return '<div class="img-edit-item">' +
-            '<img data-img-path="' + escAttr(im.path) + '" alt="' + escAttr(im.name || "") + '" />' +
-            '<button type="button" data-img-remove="' + i + '" data-img-kind="saved" aria-label="이미지 빼기">✕</button>' +
+            media +
+            '<button type="button" data-img-remove="' + i + '" data-img-kind="saved" aria-label="파일 빼기">✕</button>' +
           "</div>";
         }).join("");
         const pending = state.pendingFiles.map(function (p, i) {
+          const media = p.isVideo
+            ? '<video src="' + escAttr(p.previewUrl) + '" muted playsinline preload="metadata"></video>'
+            : '<img src="' + escAttr(p.previewUrl) + '" alt="' + escAttr(p.file.name) + '" />';
           return '<div class="img-edit-item">' +
-            '<img src="' + escAttr(p.previewUrl) + '" alt="' + escAttr(p.file.name) + '" />' +
-            '<span class="pending-tag">새 이미지</span>' +
-            '<button type="button" data-img-remove="' + i + '" data-img-kind="pending" aria-label="이미지 빼기">✕</button>' +
+            media +
+            '<span class="pending-tag">' + (p.isVideo ? "새 동영상" : "새 사진") + "</span>" +
+            '<button type="button" data-img-remove="' + i + '" data-img-kind="pending" aria-label="파일 빼기">✕</button>' +
           "</div>";
         }).join("");
         box.innerHTML = saved + pending;
         hydrateImageEls(box);
       }
 
-      function addPendingFiles(fileList) {
-        const files = Array.prototype.slice.call(fileList || []);
-        files.forEach(function (f) {
-          if (!/^image\//.test(f.type || "")) { showToast("이미지 파일만 올릴 수 있어요"); return; }
-          if (f.size > MAX_IMAGE_BYTES) { showToast("10MB 이하 이미지만 올릴 수 있어요"); return; }
-          state.pendingFiles.push({ file: f, previewUrl: URL.createObjectURL(f) });
-        });
-        renderEditImages();
-        el("cImageProgress").textContent = state.pendingFiles.length
-          ? "새 이미지 " + state.pendingFiles.length + "장 — 저장을 누르면 업로드됩니다."
+      function pendingSummary() {
+        const videos = state.pendingFiles.filter(function (p) { return p.isVideo; }).length;
+        const images = state.pendingFiles.length - videos;
+        const parts = [];
+        if (images) parts.push("사진 " + images + "장");
+        if (videos) parts.push("동영상 " + videos + "개");
+        return parts.join(" · ");
+      }
+
+      function pendingHint() {
+        return state.pendingFiles.length
+          ? "새 " + pendingSummary() + " — 저장을 누르면 업로드됩니다."
           : "";
       }
 
-      async function uploadPendingImages(contentId) {
+      function addPendingFiles(fileList) {
+        const files = Array.prototype.slice.call(fileList || []);
+        files.forEach(function (f) {
+          const isVideo = /^video\//.test(f.type || "") || (!f.type && /\.(mp4|m4v|mov|webm|ogv|ogg)$/i.test(f.name || ""));
+          const isImage = !isVideo && (/^image\//.test(f.type || "") || (!f.type && /\.(png|jpe?g|webp|gif|avif|heic)$/i.test(f.name || "")));
+          if (!isVideo && !isImage) { showToast("사진이나 동영상 파일만 올릴 수 있어요"); return; }
+          if (isVideo && f.size > MAX_VIDEO_BYTES) { showToast("50MB 이하 동영상만 올릴 수 있어요"); return; }
+          if (!isVideo && f.size > MAX_IMAGE_BYTES) { showToast("10MB 이하 사진만 올릴 수 있어요"); return; }
+          state.pendingFiles.push({ file: f, previewUrl: URL.createObjectURL(f), isVideo: isVideo });
+        });
+        renderEditImages();
+        el("cImageProgress").textContent = pendingHint();
+      }
+
+      async function uploadPendingFiles(contentId) {
         const out = [];
         let failed = 0;
         for (let i = 0; i < state.pendingFiles.length; i++) {
           const f = state.pendingFiles[i].file;
-          el("cImageProgress").textContent = "이미지 올리는 중… (" + (i + 1) + "/" + state.pendingFiles.length + ")";
-          const safe = String(f.name || "image").replace(/[^\w.\-가-힣]/g, "_").slice(-64) || "image";
+          el("cImageProgress").textContent = "파일 올리는 중… (" + (i + 1) + "/" + state.pendingFiles.length + ")";
+          const safe = String(f.name || "file").replace(/[^\w.\-가-힣]/g, "_").slice(-64) || "file";
           const path = contentId + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 7) + "-" + safe;
           const res = await storageRequest("/object/" + BUCKET + "/" + encodePath(path), {
             method: "POST",
@@ -3955,7 +4109,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
             },
             body: f
           });
-          if (res.ok) out.push({ path: path, name: f.name || safe });
+          if (res.ok) out.push({ path: path, name: f.name || safe, type: f.type || (state.pendingFiles[i].isVideo ? "video/mp4" : "image/png") });
           else failed += 1;
         }
         return { uploaded: out, failed: failed };
@@ -4001,21 +4155,21 @@ html[data-theme="dark"] .cal-cell.is-selected {
         // 새 이미지 업로드 → images 배열 갱신
         let uploadFailed = 0;
         if (state.pendingFiles.length) {
-          if (state.pendingFiles.length) btn.textContent = "이미지 올리는 중…";
-          const up = await uploadPendingImages(contentId);
+          btn.textContent = "파일 올리는 중…";
+          const up = await uploadPendingFiles(contentId);
           uploadFailed = up.failed;
           const merged = state.editImages.concat(up.uploaded);
           const r2 = await api("/contents?id=eq." + encodeURIComponent(contentId), {
             method: "PATCH", body: { images: merged }, prefer: "return=minimal"
           });
-          if (!r2.ok) { showToast("이미지 목록을 저장하지 못했어요 (" + r2.status + ")"); }
+          if (!r2.ok) { showToast("사진·동영상 목록을 저장하지 못했어요 (" + r2.status + ")"); }
         } else if (state.removedPaths.length) {
           const r2 = await api("/contents?id=eq." + encodeURIComponent(contentId), {
             method: "PATCH", body: { images: state.editImages }, prefer: "return=minimal"
           });
-          if (!r2.ok) { showToast("이미지 목록을 저장하지 못했어요 (" + r2.status + ")"); }
+          if (!r2.ok) { showToast("사진·동영상 목록을 저장하지 못했어요 (" + r2.status + ")"); }
         }
-        if (uploadFailed) showToast(uploadFailed + "장은 올리지 못했어요. 잠시 뒤 다시 시도해 주세요.");
+        if (uploadFailed) showToast(uploadFailed + "개는 올리지 못했어요. 잠시 뒤 다시 시도해 주세요.");
         state.pendingFiles = [];
         state.removedPaths = [];
         state.editImages = [];
@@ -4094,10 +4248,13 @@ html[data-theme="dark"] .cal-cell.is-selected {
 
         const imgs = imageList(c);
         el("detailImagesWrap").style.display = imgs.length ? "" : "none";
-        el("detailImagesLabel").textContent = "이미지 " + imgs.length + "장 — 클릭하면 크게 보기";
+        el("detailImagesLabel").textContent = mediaCountText(imgs) + " — 클릭하면 크게 보기";
         el("detailImages").innerHTML = imgs.map(function (im, i) {
-          return '<button type="button" class="img-tile" data-lb-index="' + i + '" aria-label="' + escAttr(im.name || "이미지") + ' 크게 보기">' +
-            '<img data-img-path="' + escAttr(im.path) + '" alt="' + escAttr(im.name || "") + '" />' +
+          const media = isVideoEntry(im)
+            ? '<video data-vid-path="' + escAttr(im.path) + '" muted playsinline preload="metadata"></video><span class="vid-badge">🎬 동영상</span>'
+            : '<img data-img-path="' + escAttr(im.path) + '" alt="' + escAttr(im.name || "") + '" />';
+          return '<button type="button" class="img-tile" data-lb-index="' + i + '" aria-label="' + escAttr(im.name || (isVideoEntry(im) ? "동영상" : "사진")) + ' 크게 보기">' +
+            media +
             '<span class="img-name">' + esc(im.name || "") + "</span>" +
           "</button>";
         }).join("");
@@ -4335,6 +4492,10 @@ html[data-theme="dark"] .cal-cell.is-selected {
 
       function pvFigure(im, cls) {
         if (!im) return "";
+        if (isVideoEntry(im)) {
+          return '<figure class="' + cls + '"><video controls playsinline preload="metadata" data-vid-path="' + escAttr(im.path) + '" aria-label="' + escAttr(im.name || "동영상") + '"></video>' +
+            '<figcaption class="pv-vid-cap">🎬 ' + esc(im.name || "동영상") + "</figcaption></figure>";
+        }
         return '<figure class="' + cls + '"><img data-img-path="' + escAttr(im.path) + '" alt="' + escAttr(im.name || "") + '" /></figure>';
       }
 
@@ -4404,19 +4565,26 @@ html[data-theme="dark"] .cal-cell.is-selected {
         return esc(raw).replace(/#[^\s#<]+/g, function (m) { return '<span class="tag">' + m + "</span>"; }).replace(/\n/g, "<br>");
       }
 
+      function pvMediaHtml(im) {
+        if (isVideoEntry(im)) {
+          return '<video controls playsinline preload="metadata" data-vid-path="' + escAttr(im.path) + '" aria-label="' + escAttr(im.name || "동영상") + '"></video>';
+        }
+        return '<img data-img-path="' + escAttr(im.path) + '" alt="' + escAttr(im.name || "") + '" />';
+      }
+
       function pvCarouselHtml(imgs) {
         let media = '<div class="pv-ig-media square">';
         if (imgs.length) {
           media += '<div class="pv-carousel"><div class="pv-carousel-track">' + imgs.map(function (im) {
-            return '<div class="pv-slide"><img data-img-path="' + escAttr(im.path) + '" alt="' + escAttr(im.name || "") + '" /></div>';
+            return '<div class="pv-slide">' + pvMediaHtml(im) + "</div>";
           }).join("") + "</div></div>";
           if (imgs.length > 1) {
-            media += '<button type="button" class="pv-nav prev" data-pv-prev="1" aria-label="이전 이미지">‹</button>' +
-              '<button type="button" class="pv-nav next" data-pv-next="1" aria-label="다음 이미지">›</button>' +
+            media += '<button type="button" class="pv-nav prev" data-pv-prev="1" aria-label="이전 미디어">‹</button>' +
+              '<button type="button" class="pv-nav next" data-pv-next="1" aria-label="다음 미디어">›</button>' +
               '<span class="pv-count">1 / ' + imgs.length + "</span>";
           }
         } else {
-          media += '<div class="pv-media-empty">🖼️ 이미지가 아직 없어요</div>';
+          media += '<div class="pv-media-empty">🖼️ 사진·동영상이 아직 없어요</div>';
         }
         media += "</div>";
         if (imgs.length > 1) {
@@ -4434,8 +4602,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
         html += '<div class="pv-th-text">' + pvCaptionBody(c) + "</div>";
         if (imgs.length) {
           html += '<div class="pv-th-media">' + imgs.map(function (im, i) {
-            return '<img data-img-path="' + escAttr(im.path) + '" alt="' + escAttr(im.name || "") + '"' +
-              (i ? ' style="border-top:3px solid #fff"' : "") + " />";
+            return pvMediaHtml(im).replace(/^<(video|img)/, function (m) { return i ? m + ' style="border-top:3px solid #fff"' : m; });
           }).join("") + "</div>";
         }
         html += '<div class="pv-th-actions"><span>♡</span><span>💬</span><span>⟳</span><span>➤</span></div>';
@@ -4456,10 +4623,17 @@ html[data-theme="dark"] .cal-cell.is-selected {
           '<span class="pv-ig-more">•••</span></div>';
         if (reels) {
           html += '<div class="pv-ig-media reels">';
-          if (imgs.length) html += '<img class="pv-reel-cover" data-img-path="' + escAttr(imgs[0].path) + '" alt="' + escAttr(imgs[0].name || "") + '" />';
-          else html += '<div class="pv-media-empty">🖼️ 커버 이미지가 아직 없어요</div>';
+          const cover = imgs.length ? imgs[0] : null;
+          const coverIsVideo = cover && isVideoEntry(cover);
+          if (coverIsVideo) {
+            html += '<video class="pv-reel-cover vid" data-vid-path="' + escAttr(cover.path) + '" playsinline muted loop autoplay preload="metadata" aria-label="' + escAttr(cover.name || "릴스 동영상") + '"></video>';
+          } else if (cover) {
+            html += '<img class="pv-reel-cover" data-img-path="' + escAttr(cover.path) + '" alt="' + escAttr(cover.name || "") + '" />';
+          } else {
+            html += '<div class="pv-media-empty">🎬 릴스 동영상이 아직 없어요</div>';
+          }
           html += '<div class="pv-shade"></div><span class="pv-reel-tag">릴스</span>' +
-            (imgs.length ? '<div class="pv-play">▶</div>' : "") +
+            (cover ? '<div class="pv-play">▶</div>' : "") +
             '<div class="pv-reel-rail"><span>♡</span><span>💬</span><span>✈</span><span>•••</span></div>' +
             '<div class="pv-reel-caption"><b>content_studio</b>' + caption + "</div></div>";
           html += '<div class="pv-ig-actions">' + PV_ICONS.heart + PV_ICONS.comment + PV_ICONS.send +
@@ -4563,6 +4737,12 @@ html[data-theme="dark"] .cal-cell.is-selected {
         el("lightbox").classList.remove("open");
         el("lightbox").setAttribute("aria-hidden", "true");
         el("lightboxImg").removeAttribute("src");
+        const vid = el("lightboxVideo");
+        if (vid) {
+          try { vid.pause(); } catch (e) { /* 무시 */ }
+          vid.removeAttribute("src");
+          vid.style.display = "none";
+        }
       }
 
       function paintLightbox() {
@@ -4570,15 +4750,32 @@ html[data-theme="dark"] .cal-cell.is-selected {
         const im = lb.items[lb.index];
         if (!im) return;
         const entry = imageEntry(im.path);
-        el("lightboxName").textContent = (im.name || "이미지") + "  ·  " + (lb.index + 1) + " / " + lb.items.length;
+        const isVideo = isVideoEntry(im);
+        el("lightboxName").textContent = (im.name || (isVideo ? "동영상" : "이미지")) + "  ·  " + (lb.index + 1) + " / " + lb.items.length;
         const many = lb.items.length > 1;
         el("lightboxPrev").style.visibility = many ? "visible" : "hidden";
         el("lightboxNext").style.visibility = many ? "visible" : "hidden";
         const img = el("lightboxImg");
+        const vid = el("lightboxVideo");
+        if (vid) {
+          try { vid.pause(); } catch (e) { /* 무시 */ }
+          vid.removeAttribute("src");
+        }
         img.removeAttribute("src");
-        (entry.url ? Promise.resolve(entry.url) : entry.promise).then(function (url) {
-          if (url) img.src = url;
-        });
+        img.style.display = isVideo ? "none" : "block";
+        if (vid) vid.style.display = isVideo ? "block" : "none";
+        const apply = function (url) {
+          if (!url) return;
+          if (!isVideo) { img.src = url; return; }
+          if (!vid) return;
+          vid.src = url;
+          vid.muted = false;
+          try {
+            const p = vid.play();
+            if (p && p.catch) p.catch(function () { vid.muted = true; const q = vid.play(); if (q && q.catch) q.catch(function () { /* 무시 */ }); });
+          } catch (e) { /* 무시 */ }
+        };
+        (entry.url ? Promise.resolve(entry.url) : entry.promise).then(apply);
       }
 
       function stepLightbox(delta) {
@@ -4592,16 +4789,17 @@ html[data-theme="dark"] .cal-cell.is-selected {
         const lb = state.lightbox;
         const im = lb.items[lb.index];
         if (!im) return;
+        const isVideo = isVideoEntry(im);
         const entry = imageEntry(im.path);
         const url = entry.url || (await entry.promise);
-        if (!url) { showToast("이미지를 불러오지 못해 저장하지 못했어요"); return; }
+        if (!url) { showToast((isVideo ? "동영상" : "이미지") + "을 불러오지 못해 저장하지 못했어요"); return; }
         const a = document.createElement("a");
         a.href = url;
-        a.download = im.name || "image.png";
+        a.download = im.name || (isVideo ? "video.mp4" : "image.png");
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        showToast("이미지를 저장했어요 ⬇");
+        showToast((isVideo ? "동영상" : "이미지") + "을 저장했어요 ⬇");
       }
 
       async function deleteDetailContent() {
@@ -4961,9 +5159,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
             if (im && im.path) state.removedPaths.push(im.path);
           }
           renderEditImages();
-          el("cImageProgress").textContent = state.pendingFiles.length
-            ? "새 이미지 " + state.pendingFiles.length + "장 — 저장을 누르면 업로드됩니다."
-            : "";
+          el("cImageProgress").textContent = pendingHint();
         });
 
         // 상세 모달
