@@ -2784,7 +2784,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
       transition: transform 0.32s cubic-bezier(0.3, 0.8, 0.3, 1);
     }
 
-    .pv-slide { flex: 0 0 100%; height: 100%; }
+    .pv-slide { flex: 0 0 100%; height: 100%; position: relative; }
 
     .pv-slide img,
     .pv-slide video {
@@ -2900,13 +2900,119 @@ html[data-theme="dark"] .cal-cell.is-selected {
       width: 52px;
       height: 52px;
       border-radius: 50%;
-      background: rgba(0, 0, 0, 0.4);
+      border: 0;
+      background: rgba(0, 0, 0, 0.45);
       color: #fff;
       font-size: 17px;
       display: flex;
       align-items: center;
       justify-content: center;
       padding-left: 3px;
+      cursor: pointer;
+      z-index: 2;
+      transition: opacity 0.18s ease, background 0.18s ease;
+    }
+
+    .pv-play:hover { background: rgba(0, 0, 0, 0.62); }
+    .pv-play:focus-visible, .pv-mute:focus-visible, .pv-media-chip:focus-visible, .pv-reel-retry:focus-visible { outline: 2px solid #4F5BD5; outline-offset: 2px; }
+
+    .pv-ig-media.reels { cursor: pointer; }
+    .pv-ig-media.reels.is-playing .pv-play { opacity: 0; pointer-events: none; }
+
+    .pv-mute {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 0;
+      background: rgba(17, 17, 17, 0.55);
+      color: #fff;
+      font-size: 14px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 3;
+    }
+
+    .pv-reel-status {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 20px;
+      text-align: center;
+      background: rgba(17, 17, 20, 0.84);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.5;
+      z-index: 4;
+      cursor: default;
+    }
+
+    .pv-reel-status.show { display: flex; }
+    .pv-reel-status small { display: block; font-weight: 600; font-size: 11px; color: rgba(255, 255, 255, 0.72); }
+    .pv-reel-retry {
+      border: 0;
+      border-radius: 999px;
+      padding: 7px 15px;
+      background: #fff;
+      color: #111;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 2px;
+    }
+
+    .pv-media-switch {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      max-width: 380px;
+      margin: 10px auto 0;
+    }
+
+    .pv-media-chip {
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink-2);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 11.5px;
+      font-weight: 700;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .pv-media-chip.is-on { background: #111; color: #fff; border-color: #111; }
+
+    .img-tile.is-failed::after,
+    .thumb-vid.is-failed::after,
+    .pv-slide.is-failed::after {
+      content: "⚠️ 불러오지 못했어요";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: #fff;
+      background: rgba(17, 17, 20, 0.72);
+      pointer-events: none;
     }
 
     .pv-reel-rail {
@@ -3395,6 +3501,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
         removedPaths: [],
         detailView: "text",
         previewSlide: 0,
+        previewMuted: true,
         lightbox: { items: [], index: 0 }
       };
 
@@ -3566,20 +3673,128 @@ html[data-theme="dark"] .cal-cell.is-selected {
         hydrateVideoEls(root);
       }
 
+      // 릴스 미리보기: ▶/영상 탭 재생·일시정지, 음소거, 로드 실패 안내
+      function pvReelMedia(node) { return node ? node.closest(".pv-ig-media.reels") : null; }
+
+      function setReelStatus(videoEl, kind, msg) {
+        const media = pvReelMedia(videoEl);
+        const box = media ? media.querySelector("[data-pv-status]") : null;
+        if (!box) return;
+        if (!kind) { box.classList.remove("show"); box.innerHTML = ""; return; }
+        box.classList.add("show");
+        if (kind === "error") {
+          box.innerHTML = "<span>🎬 동영상을 불러오지 못했어요</span>" +
+            "<small>" + esc(msg || "파일이 삭제되었거나 네트워크 문제일 수 있어요.") + "</small>" +
+            '<button type="button" class="pv-reel-retry" data-pv-retry="1">다시 시도</button>';
+        } else {
+          box.innerHTML = "<span>동영상 불러오는 중…</span>";
+        }
+      }
+
+      function syncReelUi(videoEl) {
+        const media = pvReelMedia(videoEl);
+        if (!media) return;
+        const failed = videoEl.classList.contains("failed");
+        const playing = !failed && !videoEl.paused && !videoEl.ended;
+        media.classList.toggle("is-playing", playing);
+        const btn = media.querySelector("[data-pv-toggle]");
+        if (btn) {
+          btn.textContent = playing ? "❚❚" : "▶";
+          btn.setAttribute("aria-label", playing ? "동영상 일시정지" : "동영상 재생");
+        }
+        const mute = media.querySelector("[data-pv-mute]");
+        if (mute) {
+          mute.textContent = videoEl.muted ? "🔇" : "🔊";
+          mute.setAttribute("aria-label", videoEl.muted ? "소리 켜기" : "소리 끄기");
+        }
+      }
+
+      function toggleReelPlay(videoEl) {
+        if (!videoEl || videoEl.classList.contains("failed")) return;
+        if (!videoEl.getAttribute("src") && !videoEl.currentSrc) return;
+        if (videoEl.paused || videoEl.ended) {
+          try {
+            const p = videoEl.play();
+            if (p && p.catch) p.catch(function () { syncReelUi(videoEl); });
+          } catch (e) { /* 무시 */ }
+        } else {
+          videoEl.pause();
+        }
+        syncReelUi(videoEl);
+      }
+
+      function markVideoFailed(node, msg) {
+        node.classList.add("failed");
+        node.classList.remove("loaded");
+        node.removeAttribute("data-vid-loaded");
+        const tile = node.closest(".img-tile, .thumb-vid, .pv-slide");
+        if (tile) tile.classList.add("is-failed");
+        if (node.id === "lightboxVideo") {
+          const nameEl = el("lightboxName");
+          if (nameEl && (nameEl.textContent || "").indexOf("불러오지 못했어요") < 0) {
+            nameEl.textContent = (nameEl.textContent || "") + "  ·  ⚠️ 불러오지 못했어요";
+          }
+        }
+        if (pvReelMedia(node)) setReelStatus(node, "error", msg);
+        syncReelUi(node);
+      }
+
       // 동영상도 같은 비공개 버킷 경로를 토큰으로 받아 Blob URL로 재생
       function hydrateVideoEls(root) {
         const nodes = root ? root.querySelectorAll("[data-vid-path]") : [];
         Array.prototype.forEach.call(nodes, function (node) {
           const path = node.getAttribute("data-vid-path");
           if (!path || node.getAttribute("data-vid-loaded") === path) return;
+          if (!node.__pvBound) {
+            node.__pvBound = true;
+            node.addEventListener("loadeddata", function () {
+              if (node.classList.contains("failed")) return;
+              setReelStatus(node, "");
+              syncReelUi(node);
+            });
+            node.addEventListener("canplay", function () {
+              if (!node.classList.contains("failed")) setReelStatus(node, "");
+            });
+            node.addEventListener("play", function () { setReelStatus(node, ""); syncReelUi(node); });
+            node.addEventListener("playing", function () { setReelStatus(node, ""); syncReelUi(node); });
+            node.addEventListener("pause", function () { syncReelUi(node); });
+            node.addEventListener("ended", function () { syncReelUi(node); });
+            node.addEventListener("error", function () {
+              if (!node.getAttribute("src")) return;
+              markVideoFailed(node, "동영상을 재생하지 못했어요.");
+            });
+          }
           const apply = function (url) {
-            if (!url) { node.classList.add("failed"); return; }
+            if (!url) { markVideoFailed(node, "파일이 삭제되었거나 주소를 찾지 못했어요."); return; }
+            node.classList.remove("failed");
+            const tile = node.closest(".img-tile, .thumb-vid, .pv-slide");
+            if (tile) tile.classList.remove("is-failed");
+            if (pvReelMedia(node)) setReelStatus(node, "loading");
             node.src = url;
             node.classList.add("loaded");
             node.setAttribute("data-vid-loaded", path);
-            if (node.hasAttribute("autoplay")) {
-              try { const p = node.play(); if (p && p.catch) p.catch(function () { /* 무시 */ }); } catch (e) { /* 무시 */ }
+            try { node.load(); } catch (e) { /* 무시 */ }
+            const reel = pvReelMedia(node);
+            if (node.hasAttribute("autoplay") || reel) {
+              const tryPlay = function () {
+                try {
+                  const p = node.play();
+                  if (p && p.catch) p.catch(function () {
+                    // 자동재생이 막힌 환경 → 음소거 상태로 한 번 더 시도, 그래도 안 되면 ▶ 표시
+                    if (!node.muted) {
+                      node.muted = true;
+                      try {
+                        const q = node.play();
+                        if (q && q.catch) q.catch(function () { syncReelUi(node); });
+                      } catch (e2) { /* 무시 */ }
+                    }
+                    syncReelUi(node);
+                  });
+                } catch (e) { /* 무시 */ }
+              };
+              tryPlay();
             }
+            syncReelUi(node);
           };
           const entry = imageEntry(path);
           if (entry.url) { apply(entry.url); return; }
@@ -4622,18 +4837,21 @@ html[data-theme="dark"] .cal-cell.is-selected {
           (reels ? "릴스 · 오리지널 오디오" : "게시물 · " + esc(c.track || "이슈 SNS")) + "</span></div>" +
           '<span class="pv-ig-more">•••</span></div>';
         if (reels) {
-          html += '<div class="pv-ig-media reels">';
-          const cover = imgs.length ? imgs[0] : null;
+          const cover = imgs.length ? imgs[Math.max(0, Math.min(state.previewSlide, imgs.length - 1))] : null;
           const coverIsVideo = cover && isVideoEntry(cover);
+          const mutedOff = state.previewMuted === false;
+          html += '<div class="pv-ig-media reels">';
           if (coverIsVideo) {
-            html += '<video class="pv-reel-cover vid" data-vid-path="' + escAttr(cover.path) + '" playsinline muted loop autoplay preload="metadata" aria-label="' + escAttr(cover.name || "릴스 동영상") + '"></video>';
+            html += '<video class="pv-reel-cover vid" data-vid-path="' + escAttr(cover.path) + '" playsinline' + (mutedOff ? "" : " muted") + ' loop autoplay preload="auto" aria-label="' + escAttr(cover.name || "릴스 동영상") + '"></video>';
           } else if (cover) {
             html += '<img class="pv-reel-cover" data-img-path="' + escAttr(cover.path) + '" alt="' + escAttr(cover.name || "") + '" />';
           } else {
             html += '<div class="pv-media-empty">🎬 릴스 동영상이 아직 없어요</div>';
           }
           html += '<div class="pv-shade"></div><span class="pv-reel-tag">릴스</span>' +
-            (cover ? '<div class="pv-play">▶</div>' : "") +
+            (coverIsVideo ? '<button type="button" class="pv-play" data-pv-toggle="1" aria-label="동영상 재생">▶</button>' : "") +
+            (coverIsVideo ? '<button type="button" class="pv-mute" data-pv-mute="1" aria-label="' + (mutedOff ? "소리 끄기" : "소리 켜기") + '">' + (mutedOff ? "🔊" : "🔇") + '</button>' : "") +
+            (coverIsVideo ? '<div class="pv-reel-status" data-pv-status aria-live="polite"></div>' : "") +
             '<div class="pv-reel-rail"><span>♡</span><span>💬</span><span>✈</span><span>•••</span></div>' +
             '<div class="pv-reel-caption"><b>content_studio</b>' + caption + "</div></div>";
           html += '<div class="pv-ig-actions">' + PV_ICONS.heart + PV_ICONS.comment + PV_ICONS.send +
@@ -4649,13 +4867,21 @@ html[data-theme="dark"] .cal-cell.is-selected {
           html += '<div class="pv-ig-time">' + esc(pvDateLabel(c)) + " · 미리보기</div>";
         }
         html += "</div>";
+        if (reels && imgs.length > 1) {
+          const sel = Math.max(0, Math.min(state.previewSlide, imgs.length - 1));
+          html += '<div class="pv-media-switch" role="tablist" aria-label="릴스에 넣을 미디어 선택">' + imgs.map(function (im, i) {
+            const label = im.name || ("미디어 " + (i + 1));
+            return '<button type="button" class="pv-media-chip' + (i === sel ? " is-on" : "") + '" role="tab" aria-selected="' + (i === sel ? "true" : "false") + '" data-pv-media="' + i + '" title="' + escAttr(label) + '">' +
+              (isVideoEntry(im) ? "🎬 " : "🖼️ ") + esc(label) + "</button>";
+          }).join("") + "</div>";
+        }
         return html;
       }
 
-      function renderDetailPreview(c) {
+      function renderDetailPreview(c, keepSlide) {
         const ch = c.channel || "기타";
         el("detailPreviewChannel").textContent = ch + " 미리보기";
-        state.previewSlide = 0;
+        if (!keepSlide) state.previewSlide = 0;
         let html;
         if (/블로그/.test(ch)) html = renderBlogPreview(c);
         else if (/인스타|스레드/.test(ch)) html = renderInstaPreview(c);
@@ -4675,6 +4901,17 @@ html[data-theme="dark"] .cal-cell.is-selected {
         el("viewTextBtn").classList.toggle("is-active", !pv);
         el("viewPreviewBtn").setAttribute("aria-selected", pv ? "true" : "false");
         el("viewTextBtn").setAttribute("aria-selected", pv ? "false" : "true");
+        if (pv) {
+          Array.prototype.forEach.call(el("detailPreview").querySelectorAll("video.pv-reel-cover"), function (v) {
+            if (v.paused && v.getAttribute("src") && !v.classList.contains("failed")) {
+              try {
+                const p = v.play();
+                if (p && p.catch) p.catch(function () { syncReelUi(v); });
+              } catch (e) { /* 무시 */ }
+            }
+            syncReelUi(v);
+          });
+        }
       }
 
       function paintPreviewSlide() {
@@ -4765,9 +5002,13 @@ html[data-theme="dark"] .cal-cell.is-selected {
         img.style.display = isVideo ? "none" : "block";
         if (vid) vid.style.display = isVideo ? "block" : "none";
         const apply = function (url) {
-          if (!url) return;
+          if (!url) {
+            if (isVideo) el("lightboxName").textContent = (im.name || "동영상") + "  ·  " + (lb.index + 1) + " / " + lb.items.length + "  ·  ⚠️ 불러오지 못했어요";
+            return;
+          }
           if (!isVideo) { img.src = url; return; }
           if (!vid) return;
+          vid.classList.remove("failed");
           vid.src = url;
           vid.muted = false;
           try {
@@ -5170,6 +5411,56 @@ html[data-theme="dark"] .cal-cell.is-selected {
         el("viewTextBtn").addEventListener("click", function () { setDetailView("text"); });
         el("detailPreviewCopyBtn").addEventListener("click", copyDetailBody);
         el("detailPreview").addEventListener("click", function (ev) {
+          const toggleBtn = ev.target.closest("[data-pv-toggle]");
+          if (toggleBtn) {
+            const mediaEl = toggleBtn.closest(".pv-ig-media.reels");
+            const v = mediaEl && mediaEl.querySelector("video.pv-reel-cover");
+            if (v) toggleReelPlay(v);
+            return;
+          }
+          const muteBtn = ev.target.closest("[data-pv-mute]");
+          if (muteBtn) {
+            const mediaEl = muteBtn.closest(".pv-ig-media.reels");
+            const v = mediaEl && mediaEl.querySelector("video.pv-reel-cover");
+            if (v) {
+              v.muted = !v.muted;
+              state.previewMuted = v.muted;
+              if (!v.muted) {
+                try {
+                  const p = v.play();
+                  if (p && p.catch) p.catch(function () { /* 무시 */ });
+                } catch (e) { /* 무시 */ }
+              }
+              syncReelUi(v);
+            }
+            return;
+          }
+          const retryBtn = ev.target.closest("[data-pv-retry]");
+          if (retryBtn) {
+            const mediaEl = retryBtn.closest(".pv-ig-media.reels");
+            const v = mediaEl && mediaEl.querySelector("video.pv-reel-cover");
+            const path = v && v.getAttribute("data-vid-path");
+            if (path) {
+              delete imageCache[path];
+              v.classList.remove("failed");
+              v.removeAttribute("data-vid-loaded");
+              hydrateVideoEls(el("detailPreview"));
+            }
+            return;
+          }
+          const mediaBtn = ev.target.closest("[data-pv-media]");
+          if (mediaBtn) {
+            const c = state.contents.find(function (x) { return x.id === state.detailId; });
+            const idx = parseInt(mediaBtn.getAttribute("data-pv-media"), 10);
+            if (c && !isNaN(idx)) { state.previewSlide = idx; renderDetailPreview(c, true); }
+            return;
+          }
+          const reelEl = ev.target.closest(".pv-ig-media.reels");
+          if (reelEl) {
+            const v = reelEl.querySelector("video.pv-reel-cover");
+            if (v) toggleReelPlay(v);
+            return;
+          }
           const btn = ev.target.closest("[data-pv-prev],[data-pv-next],[data-pv-dot]");
           if (!btn) return;
           if (btn.hasAttribute("data-pv-prev")) stepPreviewSlide(-1);
