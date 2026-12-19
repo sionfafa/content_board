@@ -4837,7 +4837,8 @@ html[data-theme="dark"] .cal-cell.is-selected {
           (reels ? "릴스 · 오리지널 오디오" : "게시물 · " + esc(c.track || "이슈 SNS")) + "</span></div>" +
           '<span class="pv-ig-more">•••</span></div>';
         if (reels) {
-          const cover = imgs.length ? imgs[Math.max(0, Math.min(state.previewSlide, imgs.length - 1))] : null;
+          // 릴스 미리보기는 항상 1번 대표 영상(최종본) 하나만 보여 준다. 나머지 미디어는 ‘📝 원본·텍스트’ 탭에 남는다.
+          const cover = imgs.length ? imgs[0] : null;
           const coverIsVideo = cover && isVideoEntry(cover);
           const mutedOff = state.previewMuted === false;
           html += '<div class="pv-ig-media reels">';
@@ -4867,14 +4868,6 @@ html[data-theme="dark"] .cal-cell.is-selected {
           html += '<div class="pv-ig-time">' + esc(pvDateLabel(c)) + " · 미리보기</div>";
         }
         html += "</div>";
-        if (reels && imgs.length > 1) {
-          const sel = Math.max(0, Math.min(state.previewSlide, imgs.length - 1));
-          html += '<div class="pv-media-switch" role="tablist" aria-label="릴스에 넣을 미디어 선택">' + imgs.map(function (im, i) {
-            const label = im.name || ("미디어 " + (i + 1));
-            return '<button type="button" class="pv-media-chip' + (i === sel ? " is-on" : "") + '" role="tab" aria-selected="' + (i === sel ? "true" : "false") + '" data-pv-media="' + i + '" title="' + escAttr(label) + '">' +
-              (isVideoEntry(im) ? "🎬 " : "🖼️ ") + esc(label) + "</button>";
-          }).join("") + "</div>";
-        }
         return html;
       }
 
@@ -5446,13 +5439,6 @@ html[data-theme="dark"] .cal-cell.is-selected {
               v.removeAttribute("data-vid-loaded");
               hydrateVideoEls(el("detailPreview"));
             }
-            return;
-          }
-          const mediaBtn = ev.target.closest("[data-pv-media]");
-          if (mediaBtn) {
-            const c = state.contents.find(function (x) { return x.id === state.detailId; });
-            const idx = parseInt(mediaBtn.getAttribute("data-pv-media"), 10);
-            if (c && !isNaN(idx)) { state.previewSlide = idx; renderDetailPreview(c, true); }
             return;
           }
           const reelEl = ev.target.closest(".pv-ig-media.reels");
