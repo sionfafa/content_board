@@ -421,6 +421,15 @@
       display: block;
     }
 
+    /* 릴스 카드: 대표 영상(최종본) 1개만 카드 너비에 맞춰 크게 */
+    .card-thumbs.is-reel-single .thumb-vid,
+    .card-thumbs.is-reel-single .thumb {
+      flex: 0 0 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      max-height: 230px;
+    }
+
     .vid-badge {
       position: absolute;
       left: 5px;
@@ -2308,15 +2317,18 @@
         box.innerHTML = list.map(function (c) {
           const body = (c.body || "").trim();
           const imgs = imageList(c);
+          // 인스타 릴스는 대표 영상(최종본) 하나만 목록에 보여 준다. 나머지(무자막 원본 등)는 ‘📝 원본·텍스트’ 탭에 그대로 남는다.
+          const isReel = (c.channel || "") === "인스타 릴스";
+          const cardImgs = isReel ? imgs.slice(0, 1) : imgs;
           return '' +
             '<article class="card content-card' + (statusMatches(c.status, "완료") ? " is-done" : "") + '" data-content-id="' + escAttr(c.id) + '" tabindex="0" role="button">' +
               '<div class="card-top">' +
                 '<div class="badges">' + trackPill(c.track) + statusPill(c.status) +
-                  mediaCountPill(imgs) + "</div>" +
+                  mediaCountPill(cardImgs) + "</div>" +
                 '<span class="pill session">' + esc(c.channel || "기타") + "</span>" +
               "</div>" +
               '<h3 class="card-title">' + esc(c.title) + "</h3>" +
-              (imgs.length ? cardThumbsHtml(imgs) : "") +
+              (cardImgs.length ? cardThumbsHtml(cardImgs, isReel) : "") +
               (body
                 ? '<p class="card-excerpt">' + esc(excerpt(body)) + "</p>"
                 : '<p class="card-sub"><span class="meta-label">본문</span>아직 비어 있어요</p>') +
@@ -2330,10 +2342,10 @@
         hydrateImageEls(box);
       }
 
-      function cardThumbsHtml(imgs) {
+      function cardThumbsHtml(imgs, isReelSingle) {
         const shown = imgs.slice(0, 3);
         const rest = imgs.length - shown.length;
-        return '<div class="card-thumbs">' + shown.map(function (im) {
+        return '<div class="card-thumbs' + (isReelSingle ? " is-reel-single" : "") + '">' + shown.map(function (im) {
           if (isVideoEntry(im)) {
             return '<span class="thumb-vid">' +
               '<video data-vid-path="' + escAttr(im.path) + '" muted playsinline preload="metadata" aria-label="' + escAttr(im.name || "동영상") + '"></video>' +
