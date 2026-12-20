@@ -1484,8 +1484,6 @@
         <button type="button" class="chip active" data-idea-filter="전체">전체</button>
         <button type="button" class="chip" data-idea-filter="이슈 SNS">🍿 이슈 개인 SNS</button>
         <button type="button" class="chip" data-idea-filter="자녀 인스타">👶 자녀 인스타</button>
-        <button type="button" class="chip" data-idea-filter="미사용">💡 미사용</button>
-        <button type="button" class="chip" data-idea-filter="사용됨">✅ 사용됨</button>
       </div>
       <div id="ideaList" class="cards-grid"></div>
     </main>
@@ -2358,10 +2356,10 @@
 
       function renderIdeas() {
         const box = el("ideaList");
+        // 제작 보드로 옮긴 글감(is_used)은 글감·소재함 목록에 남기지 않는다.
         const list = state.ideas.filter(function (i) {
-          if (state.ideaFilter === "전체") return inTrack(i);
-          if (state.ideaFilter === "미사용") return inTrack(i) && !i.is_used;
-          if (state.ideaFilter === "사용됨") return inTrack(i) && i.is_used;
+          if (i.is_used) return false;
+          if (state.ideaFilter === "전체" || state.ideaFilter === "미사용") return inTrack(i);
           return i.track === state.ideaFilter;
         });
         if (!list.length) {
@@ -2688,7 +2686,15 @@
           const r2 = await api("/ideas?id=eq." + encodeURIComponent(ideaId), {
             method: "PATCH", body: { is_used: true }, prefer: "return=minimal"
           });
-          if (r2.ok) await fetchData();
+          if (r2.ok) {
+            const moved = state.ideas.find(function (x) { return x.id === ideaId; });
+            if (moved) moved.is_used = true;
+            renderIdeas();
+            await fetchData();
+          } else {
+            showToast("콘텐츠는 저장했지만 글감·소재함 정리에 실패했어요 (" + r2.status + ")");
+            return;
+          }
         }
         showToast(id ? "수정했어요 ✨" : (ideaId ? "글감을 콘텐츠로 옮겼어요 ✨" : "새 콘텐츠를 등록했어요 ✨"));
       }
