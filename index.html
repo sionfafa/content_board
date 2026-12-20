@@ -4031,7 +4031,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
             node.setAttribute("data-vid-loaded", path);
             try { node.load(); } catch (e) { /* 무시 */ }
             const reel = pvReelMedia(node);
-            if (node.hasAttribute("autoplay") || (reel && !node.hasAttribute("data-no-autoplay"))) {
+            if (!node.hasAttribute("data-no-autoplay") && (node.hasAttribute("autoplay") || reel)) {
               const tryPlay = function () {
                 pauseOtherVideos(node);
                 try {
