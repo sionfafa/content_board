@@ -1470,7 +1470,26 @@
     .metrics-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
     .metric-input { min-width: 0; }
     .metric-input label { display: block; font-size: 10.5px; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
-    .field .metric-input input { padding: 8px 10px; font-size: 13px; border-radius: 10px; font-variant-numeric: tabular-nums; }
+    .metric-input input {
+      width: 100%;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--ink);
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-variant-numeric: tabular-nums;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+    .metric-input input:focus {
+      outline: none;
+      border-color: var(--ink);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.08);
+    }
+    html[data-theme="dark"] .metric-input input:focus { box-shadow: 0 0 0 3px rgba(244, 245, 247, 0.12); }
+    .retro-box .metric-input input { background: var(--surface); }
     .label-note { font-weight: 600; color: var(--faint); font-size: 10.5px; }
     .extra-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .extra-note { font-size: 11px; color: var(--faint); font-weight: 600; }
