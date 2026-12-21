@@ -3159,10 +3159,10 @@ html[data-theme="dark"] .cal-cell.is-selected {
     }
     .track-row .memo-btn:hover { border-color: var(--line-strong); color: var(--ink); transform: translateY(-1px); }
 
-    /* 상단 4개 탭: 좁은 화면에서도 한 줄/줄바꿈으로 안정적으로 */
+    /* 상단 4개 탭: 좁은 화면에서는 2×2로 가지런히 */
     @media (max-width: 640px) {
-      .tabs { flex-wrap: wrap; justify-content: center; border-radius: 18px; }
-      .tab-btn { padding: 8px 11px; font-size: 12px; }
+      .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; border-radius: 18px; }
+      .tab-btn { padding: 8px 8px; font-size: 12px; text-align: center; }
     }
 
     /* 레퍼런스 탭 */
