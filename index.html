@@ -2533,6 +2533,28 @@ html[data-theme="dark"] .cal-cell.is-selected {
       box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08), 0 6px 14px -10px rgba(16, 24, 40, 0.34);
     }
 
+    /* ── 발행완료 후 동영상 원본 정리 안내 ── */
+    .cleanup-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      margin: 12px 0 0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.10), rgba(59, 130, 246, 0.08));
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+    .cleanup-note[hidden] { display: none; }
+    .cleanup-note .cleanup-note-ico { flex: none; line-height: 1.4; }
+    html[data-theme="dark"] .cleanup-note {
+      border-color: rgba(52, 211, 153, 0.30);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(59, 130, 246, 0.14));
+    }
+
     .preview-toolbar {
       display: flex;
       align-items: center;
@@ -3509,6 +3531,10 @@ html[data-theme="dark"] .cal-cell.is-selected {
           <button type="button" class="vs-btn" id="viewPreviewBtn" data-view="preview" role="tab" aria-selected="false">👀 발행 미리보기</button>
           <button type="button" class="vs-btn" id="viewTextBtn" data-view="text" role="tab" aria-selected="false">📝 원본·텍스트</button>
         </div>
+        <div class="cleanup-note" id="detailCleanupNote" hidden>
+          <span class="cleanup-note-ico">🧹</span>
+          <span>용량 절약을 위해 동영상 원본은 정리되고 표지·텍스트·성과 기록만 보관 중이에요</span>
+        </div>
 
         <div id="detailTextView">
           <div class="detail-section-label">본문 · 스크립트</div>
@@ -3881,6 +3907,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
         deleteArmedUntil: 0,
         pendingIdeaId: null,
         editImages: [],
+        editNotes: [],
         pendingFiles: [],
         removedPaths: [],
         detailView: "text",
@@ -3962,13 +3989,83 @@ html[data-theme="dark"] .cal-cell.is-selected {
         return arr.filter(function (x) { return x && typeof x.path === "string" && x.path; });
       }
 
-      // 동영상 판별: 저장된 type(MIME) 우선, 없으면 확장자 (기존 데이터 호환)
+      // 동영상 판별: kind 표시 우선, 다음 저장된 type(MIME), 없으면 확장자 (기존 데이터 호환)
       function isVideoEntry(im) {
-        if (!im) return false;
+        if (!im || typeof im !== "object") return false;
+        if (im.kind === "video") return true;
+        if (im.kind === "image") return false;
         const t = String(im.type || "").toLowerCase();
         if (t.indexOf("video/") === 0) return true;
         if (t.indexOf("image/") === 0) return false;
         return /\.(mp4|m4v|mov|webm|ogv|ogg|qt)$/i.test(String(im.path || im.name || ""));
+      }
+
+      function posterPathOf(im) {
+        if (!im || typeof im !== "object") return "";
+        return String(im.poster || im.posterPath || "");
+      }
+
+      function noteEntries(c) {
+        const arr = c && Array.isArray(c.images) ? c.images : [];
+        return arr.filter(function (x) { return x && typeof x === "object" && x.kind === "note"; });
+      }
+
+      function isCleanedNote(x) {
+        return !!(x && typeof x === "object" && x.kind === "note" && x.videoCleaned);
+      }
+
+      // 발행완료 상태에서 동영상 원본이 정리돼 표지·텍스트·성과만 남은 항목인지
+      function contentVideoCleaned(c) {
+        const arr = c && Array.isArray(c.images) ? c.images : [];
+        if (arr.some(isVideoEntry)) return false;
+        return arr.some(function (x) { return x && (isCleanedNote(x) || x.fromVideo === true); });
+      }
+
+      function posterImageType(posterPath) {
+        const m = /\.([a-z0-9]+)$/i.exec(String(posterPath || "").split("/").pop() || "");
+        const ext = m ? m[1].toLowerCase() : "jpg";
+        if (ext === "png") return "image/png";
+        if (ext === "webp") return "image/webp";
+        return "image/jpeg";
+      }
+
+      function posterImageName(im, posterPath) {
+        const base = String((im && im.name) || "").replace(/\.[^.]+$/, "").trim() || "동영상";
+        const m = /\.([a-z0-9]+)$/i.exec(String(posterPath || "").split("/").pop() || "");
+        return base + " 표지." + (m ? m[1].toLowerCase() : "jpg");
+      }
+
+      // 발행완료로 바꿀 때 동영상 원본만 Storage에서 지우고 포스터는 표지 이미지로 남긴다.
+      // 사진(kind: image)과 텍스트·성과 기록은 그대로 둔다.
+      async function cleanupVideosOnPublish(c) {
+        const arr = c && Array.isArray(c.images) ? c.images : [];
+        const videos = arr.filter(isVideoEntry);
+        if (!videos.length) return { cleaned: false, failedDeletes: 0, failedPatch: false };
+        const next = [];
+        const deletePaths = [];
+        arr.forEach(function (im) {
+          if (!im || typeof im !== "object") return;
+          if (!isVideoEntry(im)) { next.push(im); return; }
+          if (im.path) deletePaths.push(im.path);
+          const pp = posterPathOf(im);
+          if (pp && !next.some(function (x) { return x && x.path === pp; })) {
+            next.push({ kind: "image", type: posterImageType(pp), path: pp, name: posterImageName(im, pp), fromVideo: true });
+          }
+        });
+        if (!next.some(isCleanedNote)) {
+          next.push({ kind: "note", videoCleaned: true, cleanedAt: new Date().toISOString() });
+        }
+        const res = await api("/contents?id=eq." + encodeURIComponent(c.id), {
+          method: "PATCH", body: { images: next }, prefer: "return=minimal"
+        });
+        if (!res.ok) return { cleaned: false, failedDeletes: 0, failedPatch: true, status: res.status };
+        let failedDeletes = 0;
+        for (let i = 0; i < deletePaths.length; i++) {
+          const ok = await deleteStorageObject(deletePaths[i]);
+          if (!ok) failedDeletes += 1;
+        }
+        c.images = next;
+        return { cleaned: true, failedDeletes: failedDeletes, failedPatch: false, deletedPaths: deletePaths };
       }
 
       function mediaCounts(list) {
@@ -4168,8 +4265,9 @@ html[data-theme="dark"] .cal-cell.is-selected {
       function videoPosterImgHtml(im, extraClass) {
         const cls = "vid-poster" + (extraClass ? " " + extraClass : "");
         const alt = escAttr(im && im.name ? im.name : "동영상");
-        if (im && im.poster) {
-          return '<img class="' + cls + '" data-img-path="' + escAttr(im.poster) + '" alt="' + alt + '" loading="lazy" />';
+        const pp = posterPathOf(im);
+        if (pp) {
+          return '<img class="' + cls + '" data-img-path="' + escAttr(pp) + '" alt="' + alt + '" loading="lazy" />';
         }
         return '<img class="' + cls + '" data-poster-path="' + escAttr(im.path) + '" alt="' + alt + '" loading="lazy" />';
       }
@@ -4422,14 +4520,17 @@ html[data-theme="dark"] .cal-cell.is-selected {
       }
 
       async function deleteStorageObject(path) {
+        let ok = false;
         try {
-          await storageRequest("/object/" + BUCKET + "/" + encodePath(path), { method: "DELETE" });
-        } catch (e) { /* 무시 */ }
+          const res = await storageRequest("/object/" + BUCKET + "/" + encodePath(path), { method: "DELETE" });
+          ok = res.ok || res.status === 404;
+        } catch (e) { ok = false; }
         const cached = imageCache[path];
         if (cached) {
           try { if (cached.url) URL.revokeObjectURL(cached.url); } catch (e) { /* 무시 */ }
           delete imageCache[path];
         }
+        return ok;
       }
 
       // ── 상태 묶음 필터 ───────────────────────────────
@@ -5188,6 +5289,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
         el("cFeedback").value = c ? (c.feedback || "") : "";
         el("cLink").value = c ? (c.link || "") : "";
         state.editImages = c ? imageList(c).slice() : [];
+        state.editNotes = c ? noteEntries(c) : [];
         state.pendingFiles = [];
         state.removedPaths = [];
         el("cImageInput").value = "";
@@ -5312,6 +5414,21 @@ html[data-theme="dark"] .cal-cell.is-selected {
         };
         if (!payload.title) { showToast("제목을 입력해 주세요"); el("cTitle").focus(); return; }
 
+        // 수정 모달에서 바로 발행완료로 바꾸는 경우도 동영상 본문만 정리한다
+        let cleanVideosAfterSave = false;
+        if (payload.status === "발행완료") {
+          const videoCount = state.editImages.filter(isVideoEntry).length +
+            state.pendingFiles.filter(function (p) { return p.isVideo; }).length;
+          if (videoCount > 0) {
+            const ok = window.confirm("발행완료로 바꾸면 용량 절약을 위해 첨부된 동영상 파일만 삭제되고 표지 사진·텍스트·성과 기록만 남습니다. 진행할까요?");
+            if (!ok) {
+              showToast("발행완료 전환을 취소했어요 — 저장하지 않았어요");
+              return;
+            }
+            cleanVideosAfterSave = true;
+          }
+        }
+
         const btn = el("contentSaveBtn");
         btn.disabled = true;
         btn.textContent = "저장 중…";
@@ -5334,26 +5451,43 @@ html[data-theme="dark"] .cal-cell.is-selected {
           await deleteStorageObject(state.removedPaths[i]);
         }
         // 새 이미지 업로드 → images 배열 갱신
+        const notes = state.editNotes.slice();
+        let finalImages = null;
         let uploadFailed = 0;
         if (state.pendingFiles.length) {
           btn.textContent = "파일 올리는 중…";
           const up = await uploadPendingFiles(contentId);
           uploadFailed = up.failed;
-          const merged = state.editImages.concat(up.uploaded);
+          const merged = notes.concat(state.editImages, up.uploaded);
           const r2 = await api("/contents?id=eq." + encodeURIComponent(contentId), {
             method: "PATCH", body: { images: merged }, prefer: "return=minimal"
           });
-          if (!r2.ok) { showToast("사진·동영상 목록을 저장하지 못했어요 (" + r2.status + ")"); }
+          if (r2.ok) finalImages = merged;
+          else showToast("사진·동영상 목록을 저장하지 못했어요 (" + r2.status + ")");
         } else if (state.removedPaths.length) {
+          const nextImages = notes.concat(state.editImages);
           const r2 = await api("/contents?id=eq." + encodeURIComponent(contentId), {
-            method: "PATCH", body: { images: state.editImages }, prefer: "return=minimal"
+            method: "PATCH", body: { images: nextImages }, prefer: "return=minimal"
           });
-          if (!r2.ok) { showToast("사진·동영상 목록을 저장하지 못했어요 (" + r2.status + ")"); }
+          if (r2.ok) finalImages = nextImages;
+          else showToast("사진·동영상 목록을 저장하지 못했어요 (" + r2.status + ")");
+        } else {
+          finalImages = notes.concat(state.editImages);
+        }
+        let didClean = false;
+        let cleanFailed = false;
+        if (cleanVideosAfterSave && finalImages) {
+          btn.textContent = "동영상 정리 중…";
+          const cr = await cleanupVideosOnPublish({ id: contentId, images: finalImages });
+          didClean = !!cr.cleaned;
+          cleanFailed = !cr.cleaned && !!cr.failedPatch;
+          if (didClean && cr.failedDeletes) showToast("동영상 파일 " + cr.failedDeletes + "개를 Storage에서 지우지 못했어요");
         }
         if (uploadFailed) showToast(uploadFailed + "개는 올리지 못했어요. 잠시 뒤 다시 시도해 주세요.");
         state.pendingFiles = [];
         state.removedPaths = [];
         state.editImages = [];
+        state.editNotes = [];
         el("cImageProgress").textContent = "";
         btn.disabled = false;
         btn.textContent = "저장";
@@ -5378,7 +5512,10 @@ html[data-theme="dark"] .cal-cell.is-selected {
             return;
           }
         }
-        showToast(id ? "수정했어요 ✨" : (ideaId ? "글감을 콘텐츠로 옮겼어요 ✨" : "새 콘텐츠를 등록했어요 ✨"));
+        showToast(cleanFailed
+          ? "상태는 저장했지만 동영상 정리에 실패했어요"
+          : (didClean ? "발행완료로 바꾸고 동영상 원본을 정리했어요 🧹"
+            : (id ? "수정했어요 ✨" : (ideaId ? "글감을 콘텐츠로 옮겼어요 ✨" : "새 콘텐츠를 등록했어요 ✨"))));
       }
 
       // ── 상세 ─────────────────────────────────────────
@@ -5401,12 +5538,24 @@ html[data-theme="dark"] .cal-cell.is-selected {
       async function changeStatus(id, status) {
         const c = state.contents.find(function (x) { return x.id === id; });
         if (!c || c.status === status) return;
+        const videos = imageList(c).filter(isVideoEntry);
+        const willClean = status === "발행완료" && videos.length > 0;
+        if (willClean) {
+          const ok = window.confirm("발행완료로 바꾸면 용량 절약을 위해 첨부된 동영상 파일만 삭제되고 표지 사진·텍스트·성과 기록만 남습니다. 진행할까요?");
+          if (!ok) { showToast("상태 변경을 취소했어요"); return; }
+        }
         const btns = el("detailStatusQuick").querySelectorAll("button");
         Array.prototype.forEach.call(btns, function (b) { b.disabled = true; });
         const res = await api("/contents?id=eq." + encodeURIComponent(id), { method: "PATCH", body: { status: status }, prefer: "return=minimal" });
-        Array.prototype.forEach.call(btns, function (b) { b.disabled = false; });
-        if (!res.ok) { showToast("상태를 바꾸지 못했어요 (" + res.status + ")"); return; }
+        if (!res.ok) {
+          Array.prototype.forEach.call(btns, function (b) { b.disabled = false; });
+          showToast("상태를 바꾸지 못했어요 (" + res.status + ")");
+          return;
+        }
         c.status = status;
+        let cleanResult = null;
+        if (willClean) cleanResult = await cleanupVideosOnPublish(c);
+        Array.prototype.forEach.call(btns, function (b) { b.disabled = false; });
         renderStats();
         renderContents();
         renderCalendar();
@@ -5415,8 +5564,17 @@ html[data-theme="dark"] .cal-cell.is-selected {
         renderDetailStatus(c);
         paintRetro(c);
         paintThread(c);
+        if (willClean) paintDetail(c);
         const dropped = !statusMatches(status, state.status);
-        showToast("‘" + status + "’로 바꿨어요" + (dropped ? " — 지금 목록에서는 빠졌어요" : ""));
+        if (cleanResult && cleanResult.cleaned) {
+          showToast(cleanResult.failedDeletes
+            ? "‘발행완료’로 바꿨고 표지는 남겼어요 — 동영상 " + cleanResult.failedDeletes + "개는 Storage에서 지우지 못했어요"
+            : "‘발행완료’로 바꾸고 동영상 원본을 정리했어요 🧹" + (dropped ? " — 지금 목록에서는 빠졌어요" : ""));
+        } else if (cleanResult && cleanResult.failedPatch) {
+          showToast("‘발행완료’로 바꿨지만 동영상 정리에 실패했어요 (" + cleanResult.status + ")");
+        } else {
+          showToast("‘" + status + "’로 바꿨어요" + (dropped ? " — 지금 목록에서는 빠졌어요" : ""));
+        }
         await fetchData();
         const fresh = state.contents.find(function (x) { return x.id === id; });
         if (fresh && state.detailId === id) {
@@ -5424,6 +5582,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
           renderDetailStatus(fresh);
           paintRetro(fresh);
           paintThread(fresh);
+          if (willClean) paintDetail(fresh);
         }
       }
 
@@ -5435,6 +5594,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
       function paintDetail(c) {
         el("detailTitle").textContent = c.title;
         paintDetailHeaders(c);
+        el("detailCleanupNote").hidden = !(c.status === "발행완료" && contentVideoCleaned(c));
 
         const body = (c.body || "").trim();
         el("detailBody").textContent = body || "본문이 아직 비어 있어요. ‘수정’에서 채워 넣을 수 있어요.";
@@ -6798,7 +6958,8 @@ html[data-theme="dark"] .cal-cell.is-selected {
           } else {
             const im = state.editImages.splice(idx, 1)[0];
             if (im && im.path) state.removedPaths.push(im.path);
-            if (im && im.poster) state.removedPaths.push(im.poster);
+            const pp = posterPathOf(im);
+            if (pp) state.removedPaths.push(pp);
           }
           renderEditImages();
           el("cImageProgress").textContent = pendingHint();
