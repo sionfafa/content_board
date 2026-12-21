@@ -2479,6 +2479,24 @@ html[data-theme="dark"] .cal-cell.is-selected {
     .chip.status-chip[data-status="제작완료"].active { background-image: linear-gradient(120deg, #5B21B6 0%, #7C3AED 100%); }
     .chip.status-chip[data-status="발행완료"].active { background-image: linear-gradient(120deg, #047857 0%, #10B981 100%); }
 
+    /* 상태 칩 건수 배지 — 칩을 눌렀을 때 실제로 표시되는 개수와 항상 같다 */
+    .chip .chip-n {
+      display: inline-block;
+      min-width: 16px;
+      margin-left: 3px;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: rgba(100, 116, 139, 0.16);
+      color: inherit;
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 1.35;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .chip.active .chip-n { background: rgba(255, 255, 255, 0.26); }
+    .chip .chip-n.is-zero { opacity: 0.5; }
+
     /* ── 발행 미리보기: 보기 전환 ───────────────────── */
     .view-switch {
       display: flex;
@@ -3163,12 +3181,12 @@ html[data-theme="dark"] .cal-cell.is-selected {
     </header>
 
     <section class="summary-row" aria-label="현황 요약">
-      <div class="stat-box clickable is-active" id="statCardAll" data-stat-filter="전체" role="button" tabindex="0" aria-label="전체 콘텐츠 보기">
+      <div class="stat-box clickable" id="statCardAll" data-stat-filter="전체" role="button" tabindex="0" aria-label="전체 콘텐츠 보기">
         <div class="stat-label"><span class="stat-dot dot-indigo"></span>전체 콘텐츠</div>
         <div class="stat-value" id="statAll">0</div>
         <div class="stat-hint">제작 보드 전체</div>
       </div>
-      <div class="stat-box clickable" id="statCardActive" data-stat-filter="진행 중" role="button" tabindex="0" aria-label="진행 중 콘텐츠만 보기">
+      <div class="stat-box clickable is-active" id="statCardActive" data-stat-filter="진행 중" role="button" tabindex="0" aria-label="진행 중 콘텐츠만 보기">
         <div class="stat-label"><span class="stat-dot dot-amber"></span>진행 중<span class="stat-sub">기획·초안</span></div>
         <div class="stat-value" id="statActive">0</div>
         <div class="stat-hint">아직 만드는 중</div>
@@ -3191,13 +3209,13 @@ html[data-theme="dark"] .cal-cell.is-selected {
 
     <main id="panelProduce">
       <div class="filter-row" id="statusFilters">
-        <button type="button" class="chip status-chip active" data-status="전체">전체</button>
-        <button type="button" class="chip status-chip" data-status="진행 중">⏳ 진행 중</button>
-        <button type="button" class="chip status-chip" data-status="완료">🏁 완료</button>
-        <button type="button" class="chip status-chip" data-status="기획">💭 기획</button>
-        <button type="button" class="chip status-chip" data-status="초안">✍️ 초안</button>
-        <button type="button" class="chip status-chip" data-status="제작완료">🎬 제작완료</button>
-        <button type="button" class="chip status-chip" data-status="발행완료">✅ 발행완료</button>
+        <button type="button" class="chip status-chip" data-status="전체">전체 <span class="chip-n" data-status-count="전체"></span></button>
+        <button type="button" class="chip status-chip active" data-status="진행 중">⏳ 진행 중 <span class="chip-n" data-status-count="진행 중"></span></button>
+        <button type="button" class="chip status-chip" data-status="완료">🏁 완료 <span class="chip-n" data-status-count="완료"></span></button>
+        <button type="button" class="chip status-chip" data-status="기획">💭 기획 <span class="chip-n" data-status-count="기획"></span></button>
+        <button type="button" class="chip status-chip" data-status="초안">✍️ 초안 <span class="chip-n" data-status-count="초안"></span></button>
+        <button type="button" class="chip status-chip" data-status="제작완료">🎬 제작완료 <span class="chip-n" data-status-count="제작완료"></span></button>
+        <button type="button" class="chip status-chip" data-status="발행완료">✅ 발행완료 <span class="chip-n" data-status-count="발행완료"></span></button>
       </div>
       <div id="contentList" class="cards-grid"></div>
     </main>
@@ -3508,7 +3526,8 @@ html[data-theme="dark"] .cal-cell.is-selected {
         ideas: [],
         tab: "produce",
         track: "전체",
-        status: "전체",
+        // 보드 첫 화면은 진행 중(기획·초안)만 보여 준다 — 제작이 끝난 항목은 완료/제작완료 필터에서만 보인다.
+        status: "진행 중",
         ideaFilter: "전체",
         quickTrack: "이슈 SNS",
         calMonth: todayStr().slice(0, 7),
@@ -4260,7 +4279,23 @@ html[data-theme="dark"] .cal-cell.is-selected {
         el("statAll").textContent = list.length;
         el("statActive").textContent = list.filter(function (c) { return statusMatches(c.status, "진행 중"); }).length;
         el("statDone").textContent = list.filter(function (c) { return statusMatches(c.status, "완료"); }).length;
+        renderStatusCounts();
         syncStatCards();
+      }
+
+      // 상태 칩 건수 = 그 칩을 눌렀을 때 목록에 실제로 그려지는 개수(visibleContents와 같은 조건)
+      function renderStatusCounts() {
+        const box = el("statusFilters");
+        if (!box) return;
+        const spans = box.querySelectorAll("[data-status-count]");
+        Array.prototype.forEach.call(spans, function (sp) {
+          const filter = sp.getAttribute("data-status-count");
+          const n = state.contents.filter(function (c) {
+            return inTrack(c) && statusMatches(c.status, filter);
+          }).length;
+          sp.textContent = String(n);
+          sp.classList.toggle("is-zero", n === 0);
+        });
       }
 
       function syncStatCards() {
@@ -4285,7 +4320,13 @@ html[data-theme="dark"] .cal-cell.is-selected {
         const list = visibleContents();
         if (!list.length) {
           box.className = "";
-          box.innerHTML = '<div class="empty">아직 여기에 콘텐츠가 없어요.<br />오른쪽 위 <b>+ 새 콘텐츠</b>로 첫 글을 만들어 보세요.</div>';
+          if (state.status === "진행 중") {
+            box.innerHTML = '<div class="empty">진행 중인 콘텐츠가 없어요.<br />제작완료·발행완료 콘텐츠는 <b>🏁 완료</b>에서 볼 수 있어요.</div>';
+          } else if (state.status === "완료") {
+            box.innerHTML = '<div class="empty">아직 완료된 콘텐츠가 없어요.<br />진행 중인 콘텐츠는 <b>⏳ 진행 중</b>에서 볼 수 있어요.</div>';
+          } else {
+            box.innerHTML = '<div class="empty">아직 여기에 콘텐츠가 없어요.<br />오른쪽 위 <b>+ 새 콘텐츠</b>로 첫 글을 만들어 보세요.</div>';
+          }
           return;
         }
         box.className = "cards-grid";
@@ -4736,7 +4777,8 @@ html[data-theme="dark"] .cal-cell.is-selected {
         renderDayPanel();
         paintDetailHeaders(c);
         renderDetailStatus(c);
-        showToast("‘" + status + "’로 바꿨어요");
+        const dropped = !statusMatches(status, state.status);
+        showToast("‘" + status + "’로 바꿨어요" + (dropped ? " — 지금 목록에서는 빠졌어요" : ""));
         await fetchData();
         const fresh = state.contents.find(function (x) { return x.id === id; });
         if (fresh && state.detailId === id) {
