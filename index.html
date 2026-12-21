@@ -3139,6 +3139,93 @@ html[data-theme="dark"] .cal-cell.is-selected {
       .view-switch .vs-btn { font-size: 12px; padding: 9px 6px; }
       .preview-hint { display: none; }
     }
+
+    /* ═══════════ 2026-12-21 확장: 레퍼런스 · 성과 · 스레드 · 계정 메모 ═══════════ */
+    /* 트랙 필터 옆 계정 메모 버튼 */
+    .track-row .memo-btn {
+      margin-left: auto;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-2);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.16s ease, transform 0.12s ease, color 0.16s ease;
+    }
+    .track-row .memo-btn:hover { border-color: var(--line-strong); color: var(--ink); transform: translateY(-1px); }
+
+    /* 상단 4개 탭: 좁은 화면에서도 한 줄/줄바꿈으로 안정적으로 */
+    @media (max-width: 640px) {
+      .tabs { flex-wrap: wrap; justify-content: center; border-radius: 18px; }
+      .tab-btn { padding: 8px 11px; font-size: 12px; }
+    }
+
+    /* 레퍼런스 탭 */
+    .ref-search-row { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+    .ref-search-row input {
+      flex: 1 1 220px; min-width: 0; font-family: inherit; font-size: 13.5px; color: var(--ink);
+      background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 10px 15px;
+    }
+    .ref-search-row input:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.08); }
+    .ref-count { font-size: 11.5px; font-weight: 700; color: var(--faint); white-space: nowrap; }
+    .ref-card { cursor: pointer; }
+    .ref-metrics { display: flex; flex-wrap: wrap; gap: 5px; margin: 2px 0 4px; }
+    .pill.metric-pill { background: var(--surface-2); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+    .pill.src-regular { background: #EEF2FF; color: #4338CA; }
+    .pill.src-follower { background: #FFF7E6; color: #B45309; }
+    .pill.src-reference { background: #FDF2F8; color: #BE185D; }
+    html[data-theme="dark"] .pill.src-regular { background: #252554; color: #C7D2FE; }
+    html[data-theme="dark"] .pill.src-follower { background: #3B2917; color: #FDBA74; }
+    html[data-theme="dark"] .pill.src-reference { background: #3A1F2E; color: #F9A8D4; }
+    .ref-block { margin-top: 12px; }
+    .ref-block b { display: block; font-size: 10px; font-weight: 800; letter-spacing: 0.07em; color: var(--faint); margin-bottom: 3px; }
+    .ref-block p { margin: 0; font-size: 13px; line-height: 1.65; color: var(--ink-2); white-space: pre-wrap; word-break: break-word; }
+
+    /* 상세 모달 확장 섹션: 성과 돌아보기 · 스레드 글 변환 */
+    .detail-extra { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .extra-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .extra-head .detail-section-label { margin: 0; font-size: 11.5px; letter-spacing: 0.02em; color: var(--ink-2); }
+    .extra-hint { font-size: 11px; color: var(--faint); font-weight: 600; }
+    .retro-box { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 12px; }
+    .retro-box .field { margin-bottom: 10px; }
+    .metrics-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .metric-input { min-width: 0; }
+    .metric-input label { display: block; font-size: 10.5px; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+    .field .metric-input input { padding: 8px 10px; font-size: 13px; border-radius: 10px; font-variant-numeric: tabular-nums; }
+    .label-note { font-weight: 600; color: var(--faint); font-size: 10.5px; }
+    .extra-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .extra-note { font-size: 11px; color: var(--faint); font-weight: 600; }
+    .extra-foot .btn-ghost.solid { padding: 8px 13px; border-radius: 10px; font-size: 12.5px; }
+    .detail-extra.is-readonly .retro-box { opacity: 0.72; }
+    .link-btn { border: 0; background: transparent; padding: 0; font: inherit; font-size: 12.5px; font-weight: 700; color: var(--ink); text-decoration: underline; cursor: pointer; text-align: left; }
+
+    /* 계정 메모 모달 */
+    .acct-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .acct-tab {
+      border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+      font-family: inherit; font-size: 12px; font-weight: 700; padding: 8px 12px; border-radius: 999px; cursor: pointer;
+    }
+    .acct-tab.active { border-color: transparent; background-color: var(--accent); background-image: var(--grad-primary); color: var(--grad-primary-ink); box-shadow: 0 8px 18px -10px rgba(49, 46, 129, 0.60); }
+    .acct-handle { font-size: 11.5px; font-weight: 700; color: var(--faint); margin-bottom: 4px; }
+    .chk-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+    .chk-item { display: flex; align-items: center; gap: 7px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 6px 8px; }
+    .chk-item input[type="checkbox"] { width: 17px; height: 17px; flex: 0 0 auto; accent-color: var(--ink); }
+    .chk-item .chk-text { flex: 1 1 auto; min-width: 0; border: 0; background: transparent; font-family: inherit; font-size: 12.5px; color: var(--ink); padding: 4px 2px; }
+    .chk-item .chk-text:focus { outline: none; border-bottom: 1px solid var(--ink); }
+    .chk-item.is-done .chk-text { color: var(--faint); text-decoration: line-through; }
+    .chk-item .chk-del { border: 0; background: transparent; color: var(--faint); font-size: 12px; cursor: pointer; padding: 4px 6px; border-radius: 8px; }
+    .chk-item .chk-del:hover { color: var(--danger); background: var(--danger-soft); }
+    .acct-empty { font-size: 12px; color: var(--faint); padding: 8px 2px; }
+
+    @media (max-width: 560px) {
+      .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .track-row .memo-btn { margin-left: 0; }
+    }
   </style>
 </head>
 <body>
@@ -3168,6 +3255,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
           <button type="button" class="chip active" data-track="전체">전체</button>
           <button type="button" class="chip" data-track="이슈 SNS">🍿 이슈 개인 SNS</button>
           <button type="button" class="chip" data-track="자녀 인스타">👶 자녀 인스타</button>
+          <button type="button" class="memo-btn" id="btnAccountMemo" title="계정 프로필 &amp; 팔로워 메모">🪞 계정 메모</button>
         </nav>
       </div>
       <div class="header-status">
@@ -3203,6 +3291,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
         <button type="button" class="tab-btn active" id="tabProduce" role="tab" aria-selected="true">📝 제작 보드</button>
         <button type="button" class="tab-btn" id="tabIdeas" role="tab" aria-selected="false">💡 글감·소재함</button>
         <button type="button" class="tab-btn" id="tabCalendar" role="tab" aria-selected="false">📅 발행 캘린더</button>
+        <button type="button" class="tab-btn" id="tabRefs" role="tab" aria-selected="false">🔖 레퍼런스</button>
       </div>
       <button type="button" class="btn-primary" id="btnAddContent">+ 새 콘텐츠</button>
     </div>
@@ -3227,6 +3316,11 @@ html[data-theme="dark"] .cal-cell.is-selected {
           <button type="button" class="option-chip active" data-quick-track="이슈 SNS">🍿 이슈 개인 SNS</button>
           <button type="button" class="option-chip" data-quick-track="자녀 인스타">👶 자녀 인스타</button>
         </div>
+        <div class="quick-chips" id="quickSourceTypeChips">
+          <button type="button" class="option-chip active" data-quick-source-type="정기이슈">📌 정기이슈</button>
+          <button type="button" class="option-chip" data-quick-source-type="팔로워질문">💬 팔로워질문</button>
+          <button type="button" class="option-chip" data-quick-source-type="레퍼런스">🔖 레퍼런스</button>
+        </div>
         <div class="quick-add-inputs">
           <input type="text" id="quickTitle" placeholder="소재 제목 (예: 연말정산 미리보기 3분 정리)" required />
           <input type="text" id="quickSource" placeholder="출처 링크 (선택)" />
@@ -3244,6 +3338,12 @@ html[data-theme="dark"] .cal-cell.is-selected {
         <button type="button" class="chip active" data-idea-filter="전체">전체</button>
         <button type="button" class="chip" data-idea-filter="이슈 SNS">🍿 이슈 개인 SNS</button>
         <button type="button" class="chip" data-idea-filter="자녀 인스타">👶 자녀 인스타</button>
+      </div>
+      <div class="filter-row" id="ideaSourceFilters" aria-label="글감 출처 유형 필터">
+        <button type="button" class="chip active" data-idea-source="전체">출처 전체</button>
+        <button type="button" class="chip" data-idea-source="정기이슈">📌 정기이슈</button>
+        <button type="button" class="chip" data-idea-source="팔로워질문">💬 팔로워질문</button>
+        <button type="button" class="chip" data-idea-source="레퍼런스">🔖 레퍼런스</button>
       </div>
       <div id="ideaList" class="cards-grid"></div>
     </main>
@@ -3276,6 +3376,14 @@ html[data-theme="dark"] .cal-cell.is-selected {
         <div class="cal-grid" id="calGrid" role="group" aria-label="월간 발행 달력"></div>
       </section>
       <section class="day-panel" id="dayPanel" aria-live="polite" aria-label="선택한 날짜 발행 목록"></section>
+    </main>
+
+    <main id="panelRefs" class="hidden">
+      <div class="ref-search-row">
+        <input type="search" id="refSearch" placeholder="🔍 레퍼런스 검색 — 제목·크리에이터·후킹·아이디어" aria-label="레퍼런스 검색" autocomplete="off" />
+        <span class="ref-count" id="refCount"></span>
+      </div>
+      <div id="refList" class="cards-grid"></div>
     </main>
   </div>
 
@@ -3406,6 +3514,68 @@ html[data-theme="dark"] .cal-cell.is-selected {
           <div class="detail-section-label">피드백 · 수정 요청</div>
           <p class="detail-feedback" id="detailFeedback"></p>
         </div>
+
+        <!-- 📊 성과 돌아보기 -->
+        <section class="detail-extra" id="detailRetroSection">
+          <div class="extra-head">
+            <div class="detail-section-label">📊 성과 돌아보기</div>
+            <span class="extra-hint" id="detailRetroHint"></span>
+          </div>
+          <div class="retro-box">
+            <div class="metrics-grid">
+              <div class="metric-input"><label for="mViews">조회수</label><input type="text" inputmode="numeric" id="mViews" placeholder="예: 12000" /></div>
+              <div class="metric-input"><label for="mLikes">좋아요</label><input type="text" inputmode="numeric" id="mLikes" placeholder="비워 두기" /></div>
+              <div class="metric-input"><label for="mSaves">저장</label><input type="text" inputmode="numeric" id="mSaves" placeholder="비워 두기" /></div>
+              <div class="metric-input"><label for="mShares">공유</label><input type="text" inputmode="numeric" id="mShares" placeholder="비워 두기" /></div>
+              <div class="metric-input"><label for="mComments">댓글</label><input type="text" inputmode="numeric" id="mComments" placeholder="비워 두기" /></div>
+              <div class="metric-input"><label for="mRate">반응률 (%)</label><input type="text" inputmode="decimal" id="mRate" placeholder="자동 계산" /></div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="mRetroGood">분석 코멘트 3줄 <span class="label-note">잘된 점</span></label>
+                <textarea id="mRetroGood" rows="3" placeholder="1줄: 첫 3초 후킹이 통했다&#10;2줄: ...&#10;3줄: ..."></textarea>
+              </div>
+              <div class="field">
+                <label for="mRetroImprove">개선 사항 3줄 <span class="label-note">다음에 바꿀 점</span></label>
+                <textarea id="mRetroImprove" rows="3" placeholder="1줄: ...&#10;2줄: ...&#10;3줄: ..."></textarea>
+              </div>
+            </div>
+            <div class="extra-foot">
+              <span class="extra-note" id="retroSavedNote"></span>
+              <button type="button" class="btn-ghost solid" id="retroSaveBtn" style="margin-left:auto;">💾 성과 저장</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 🔁 스레드 글 변환 -->
+        <section class="detail-extra" id="detailThreadSection">
+          <div class="extra-head">
+            <div class="detail-section-label">🔁 스레드 글 변환</div>
+            <span class="extra-hint" id="detailThreadHint"></span>
+          </div>
+          <div class="retro-box">
+            <div class="field">
+              <label for="tHook">첫 줄 후킹</label>
+              <input type="text" id="tHook" placeholder="예: 12월 31일 전에 꼭 확인해야 하는 3가지" />
+            </div>
+            <div class="field">
+              <label for="tBody">경험 문장</label>
+              <textarea id="tBody" rows="3" placeholder="직접 겪거나 확인한 내용 3~5문장"></textarea>
+            </div>
+            <div class="field">
+              <label for="tQuestion">댓글 유도 질문</label>
+              <input type="text" id="tQuestion" placeholder="예: 이번 달에 꼭 챙길 것은 무엇인가요?" />
+            </div>
+            <div class="extra-foot">
+              <span class="extra-note" id="threadSavedNote"></span>
+              <span style="display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;">
+                <button type="button" class="btn-ghost solid" id="threadSaveBtn">💾 초안 저장</button>
+                <button type="button" class="btn-ghost solid" id="threadCopyBtn">🧵 스레드 카드로 복제</button>
+              </span>
+            </div>
+          </div>
+        </section>
+
         <div class="detail-meta" id="detailMeta"></div>
         <div class="detail-actions">
           <button type="button" class="btn-ghost" id="detailCopyBtn">📋 본문 복사</button>
@@ -3435,6 +3605,14 @@ html[data-theme="dark"] .cal-cell.is-selected {
           </select>
         </div>
         <div class="field">
+          <label for="iSourceType">출처 유형</label>
+          <select id="iSourceType">
+            <option value="정기이슈">📌 정기이슈</option>
+            <option value="팔로워질문">💬 팔로워질문</option>
+            <option value="레퍼런스">🔖 레퍼런스</option>
+          </select>
+        </div>
+        <div class="field">
           <label for="iTitle">소재 제목 *</label>
           <input type="text" id="iTitle" required />
         </div>
@@ -3461,6 +3639,125 @@ html[data-theme="dark"] .cal-cell.is-selected {
           <button type="submit" class="btn-primary" id="ideaSaveBtn">저장</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- 레퍼런스 등록/수정 모달 -->
+  <div class="modal-backdrop" id="refModalBackdrop" aria-hidden="true">
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="refModalTitle">
+      <div class="modal-head">
+        <h2 class="modal-title" id="refModalTitle">레퍼런스 등록</h2>
+        <button type="button" class="btn-ghost" id="refModalClose">닫기</button>
+      </div>
+      <form id="refForm">
+        <input type="hidden" id="rId" />
+        <div class="field-row">
+          <div class="field">
+            <label for="rTrack">트랙 *</label>
+            <select id="rTrack">
+              <option value="이슈 SNS">🍿 이슈 개인 SNS</option>
+              <option value="자녀 인스타">👶 자녀 인스타</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="rCreator">크리에이터 / 계정</label>
+            <input type="text" id="rCreator" placeholder="@crea__tus" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="rTitle">제목 *</label>
+          <input type="text" id="rTitle" placeholder="예: 2030년 인스타 — AI 미래 예측 토크" required />
+        </div>
+        <div class="field">
+          <label for="rUrl">원본 링크</label>
+          <input type="url" id="rUrl" placeholder="https://www.instagram.com/reel/..." />
+        </div>
+        <div class="field">
+          <span class="field-label">확인된 반응 수치 <span class="label-note">확인된 것만 · 모르면 비워 두세요</span></span>
+          <div class="metrics-grid" style="margin-bottom:0;">
+            <div class="metric-input"><label for="rViews">조회수</label><input type="text" inputmode="numeric" id="rViews" placeholder="미확인" /></div>
+            <div class="metric-input"><label for="rLikes">좋아요</label><input type="text" inputmode="numeric" id="rLikes" placeholder="미확인" /></div>
+            <div class="metric-input"><label for="rComments">댓글</label><input type="text" inputmode="numeric" id="rComments" placeholder="미확인" /></div>
+            <div class="metric-input"><label for="rSaves">저장</label><input type="text" inputmode="numeric" id="rSaves" placeholder="미확인" /></div>
+            <div class="metric-input"><label for="rShares">공유</label><input type="text" inputmode="numeric" id="rShares" placeholder="미확인" /></div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="rHook">첫 3초 후킹</label>
+          <textarea id="rHook" rows="2" placeholder="커버 문구·첫 자막·캡션 첫 줄"></textarea>
+        </div>
+        <div class="field">
+          <label for="rScene">장면 순서</label>
+          <textarea id="rScene" rows="3" placeholder="1) ... 2) ... 3) ..."></textarea>
+        </div>
+        <div class="field">
+          <label for="rSubtitle">자막 / 연출 방식</label>
+          <textarea id="rSubtitle" rows="2" placeholder="자막 위치·크기·강조 방식, 커버 스타일"></textarea>
+        </div>
+        <div class="field">
+          <label for="rAdapt">내 주제로 바꿀 아이디어</label>
+          <textarea id="rAdapt" rows="3" placeholder="우리 트랙에 어떻게 바꿔 적용할지"></textarea>
+        </div>
+        <div class="field">
+          <label for="rAuthor">작성자</label>
+          <input type="text" id="rAuthor" placeholder="숀파파" />
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn-ghost" id="refCancelBtn">취소</button>
+          <button type="submit" class="btn-primary" id="refSaveBtn">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 레퍼런스 상세 모달 -->
+  <div class="modal-backdrop" id="refDetailModalBackdrop" aria-hidden="true">
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="refDetailTitle">
+      <div class="modal-head">
+        <h2 class="modal-title" id="refDetailModalHead">🔖 레퍼런스</h2>
+        <button type="button" class="btn-ghost" id="refDetailCloseX">닫기</button>
+      </div>
+      <div class="modal-scroll">
+        <h3 class="detail-title" id="refDetailTitle"></h3>
+        <div class="detail-pills" id="refDetailPills"></div>
+        <div id="refDetailBody"></div>
+        <div class="detail-actions">
+          <button type="button" class="btn-ghost solid" id="refDetailSend">📝 제작 보드로 보내기</button>
+          <button type="button" class="btn-ghost" id="refDetailEdit">✏️ 수정</button>
+          <button type="button" class="btn-ghost danger" id="refDetailDel">🗑 삭제</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn-ghost" id="refDetailClose">닫기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🪞 계정 프로필 & 팔로워 메모 모달 -->
+  <div class="modal-backdrop" id="accountModalBackdrop" aria-hidden="true">
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
+      <div class="modal-head">
+        <h2 class="modal-title" id="accountModalTitle">🪞 계정 프로필 &amp; 팔로워 메모</h2>
+        <button type="button" class="btn-ghost" id="accountModalClose">닫기</button>
+      </div>
+      <div class="acct-tabs" id="acctTrackTabs" role="tablist" aria-label="트랙 선택">
+        <button type="button" class="acct-tab active" data-acct-track="이슈 SNS">🍿 @together_issue · 이슈 개인 SNS</button>
+        <button type="button" class="acct-tab" data-acct-track="자녀 인스타">👶 @sion__fafa · 자녀 인스타</button>
+      </div>
+      <div class="acct-handle" id="acctHandle"></div>
+      <div class="detail-section-label">프로필 / 바이오 체크리스트</div>
+      <div id="acctChecklist" class="chk-list"></div>
+      <div class="quick-chips" style="margin-bottom:10px;">
+        <button type="button" class="option-chip" id="acctAddItem">+ 체크 항목 추가</button>
+      </div>
+      <div class="field">
+        <label for="acctMemo">운영 메모 · 팔로워 메모</label>
+        <textarea id="acctMemo" rows="5" placeholder="계정 운영 메모, 팔로워 반응·질문, 프로필에 바꿀 점 등"></textarea>
+      </div>
+      <div class="modal-foot">
+        <span class="extra-note" id="acctSavedNote" style="margin-right:auto;"></span>
+        <button type="button" class="btn-ghost" id="accountCancelBtn">닫기</button>
+        <button type="button" class="btn-primary" id="acctSaveBtn">저장</button>
+      </div>
     </div>
   </div>
 
@@ -3521,15 +3818,41 @@ html[data-theme="dark"] .cal-cell.is-selected {
       const CHANNEL_DEFAULT = { "이슈 SNS": "네이버 블로그", "자녀 인스타": "인스타 릴스" };
       const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
+      // 글감 출처 유형 · 트랙별 계정 핸들 · 성과 수치 키
+      const SOURCE_TYPES = ["정기이슈", "팔로워질문", "레퍼런스"];
+      const SOURCE_TYPE_META = {
+        "정기이슈": { emoji: "📌", cls: "src-regular" },
+        "팔로워질문": { emoji: "💬", cls: "src-follower" },
+        "레퍼런스": { emoji: "🔖", cls: "src-reference" }
+      };
+      const ACCOUNT_HANDLES = { "이슈 SNS": "@together_issue", "자녀 인스타": "@sion__fafa" };
+      const METRIC_KEYS = ["views", "likes", "saves", "shares", "comments", "rate"];
+      const METRIC_META = {
+        views: { label: "조회수", emoji: "👀" },
+        likes: { label: "좋아요", emoji: "❤️" },
+        saves: { label: "저장", emoji: "🔖" },
+        shares: { label: "공유", emoji: "📤" },
+        comments: { label: "댓글", emoji: "💬" },
+        rate: { label: "반응률", emoji: "📈" }
+      };
+
       const state = {
         contents: [],
         ideas: [],
+        references: [],
+        accountNotes: [],
         tab: "produce",
         track: "전체",
         // 보드 첫 화면은 진행 중(기획·초안)만 보여 준다 — 제작이 끝난 항목은 완료/제작완료 필터에서만 보인다.
         status: "진행 중",
         ideaFilter: "전체",
+        ideaSource: "전체",
         quickTrack: "이슈 SNS",
+        quickSourceType: "정기이슈",
+        refSearch: "",
+        refDetailId: null,
+        acctTrack: "이슈 SNS",
+        acctDraft: null,
         calMonth: todayStr().slice(0, 7),
         selectedDate: todayStr(),
         session: null,
@@ -4236,6 +4559,8 @@ html[data-theme="dark"] .cal-cell.is-selected {
         state.syncing = true;
         const c = await api("/contents?select=*&order=publish_date.asc.nullslast,created_at.desc");
         const i = await api("/ideas?select=*&order=created_at.desc");
+        const rf = await api("/references?select=*&order=created_at.desc");
+        const an = await api("/account_notes?select=*");
         state.syncing = false;
 
         if (!c.ok || !i.ok) {
@@ -4247,6 +4572,8 @@ html[data-theme="dark"] .cal-cell.is-selected {
         }
         state.contents = Array.isArray(c.data) ? c.data : [];
         state.ideas = Array.isArray(i.data) ? i.data : [];
+        if (rf.ok && Array.isArray(rf.data)) state.references = rf.data;
+        if (an.ok && Array.isArray(an.data)) state.accountNotes = an.data;
         setBadge(true);
         renderAll();
         if (opts && opts.toast) showToast(opts.toast);
@@ -4270,6 +4597,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
         renderStats();
         renderContents();
         renderIdeas();
+        renderReferences();
         renderCalendar();
         renderDayPanel();
       }
@@ -4315,6 +4643,56 @@ html[data-theme="dark"] .cal-cell.is-selected {
         return '<span class="pill ' + s.cls + '">' + s.emoji + " " + esc(status) + "</span>";
       }
 
+      function sourcePill(st) {
+        const key = SOURCE_TYPE_META[st] ? st : "정기이슈";
+        const s = SOURCE_TYPE_META[key];
+        return '<span class="pill ' + s.cls + '">' + s.emoji + " " + esc(key) + "</span>";
+      }
+
+      function hasVal(v) { return v !== undefined && v !== null && String(v).trim() !== ""; }
+
+      function compactNum(v) {
+        if (!hasVal(v)) return "";
+        const s = String(v).trim().replace(/,/g, "");
+        const n = Number(s);
+        if (!isFinite(n)) return s;
+        if (n >= 10000) {
+          const k = (n / 10000).toFixed(1).replace(/\.0$/, "");
+          return k + "만";
+        }
+        if (n >= 1000) {
+          const k = (n / 1000).toFixed(1).replace(/\.0$/, "");
+          return k + "천";
+        }
+        return String(n);
+      }
+
+      // 발행완료 카드에는 입력된 핵심 수치 1~2개만 작은 배지로
+      function cardMetricPills(c) {
+        if (c.status !== "발행완료") return "";
+        const m = (c.metrics && typeof c.metrics === "object") ? c.metrics : {};
+        const picks = [];
+        if (hasVal(m.views)) picks.push("👀 " + compactNum(m.views));
+        if (hasVal(m.saves)) picks.push("🔖 " + compactNum(m.saves));
+        if (!picks.length && hasVal(m.likes)) picks.push("❤️ " + compactNum(m.likes));
+        if (!picks.length && hasVal(m.comments)) picks.push("💬 " + compactNum(m.comments));
+        if (!picks.length && hasVal(m.rate)) picks.push("📈 " + esc(m.rate) + "%");
+        return picks.slice(0, 2).map(function (t) { return '<span class="pill metric-pill">' + t + "</span>"; }).join("");
+      }
+
+      function metricBadgesHtml(m, opts) {
+        const src = (m && typeof m === "object") ? m : {};
+        const out = [];
+        METRIC_KEYS.forEach(function (k) {
+          if (!hasVal(src[k])) return;
+          const meta = METRIC_META[k];
+          const val = k === "rate" ? (String(src[k]).replace(/%$/, "") + "%") : compactNum(src[k]);
+          out.push('<span class="pill metric-pill">' + meta.emoji + " " + meta.label + " " + esc(val) + "</span>");
+        });
+        if (opts && opts.plain && !out.length) return "";
+        return '<div class="ref-metrics">' + out.join("") + "</div>";
+      }
+
       function renderContents() {
         const box = el("contentList");
         const list = visibleContents();
@@ -4340,7 +4718,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
             '<article class="card content-card' + (statusMatches(c.status, "완료") ? " is-done" : "") + '" data-content-id="' + escAttr(c.id) + '" tabindex="0" role="button">' +
               '<div class="card-top">' +
                 '<div class="badges">' + trackPill(c.track) + statusPill(c.status) +
-                  mediaCountPill(cardImgs) + "</div>" +
+                  cardMetricPills(c) + mediaCountPill(cardImgs) + "</div>" +
                 '<span class="pill session">' + esc(c.channel || "기타") + "</span>" +
               "</div>" +
               '<h3 class="card-title">' + esc(c.title) + "</h3>" +
@@ -4378,6 +4756,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
         // 제작 보드로 옮긴 글감(is_used)은 글감·소재함 목록에 남기지 않는다.
         const list = state.ideas.filter(function (i) {
           if (i.is_used) return false;
+          if (state.ideaSource !== "전체" && (i.source_type || "정기이슈") !== state.ideaSource) return false;
           if (state.ideaFilter === "전체" || state.ideaFilter === "미사용") return inTrack(i);
           return i.track === state.ideaFilter;
         });
@@ -4391,7 +4770,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
           return '' +
             '<article class="card" data-idea-id="' + escAttr(i.id) + '">' +
               '<div class="card-top">' +
-                '<div class="badges">' + trackPill(i.track) +
+                '<div class="badges">' + trackPill(i.track) + sourcePill(i.source_type || "정기이슈") +
                   '<span class="pill ' + (i.is_used ? "st-done" : "st-plan") + '">' + (i.is_used ? "✅ 사용됨" : "💡 미사용") + "</span>" +
                 "</div>" +
                 '<span class="pill session">' + esc(i.author || "숀파파") + "</span>" +
@@ -4418,6 +4797,244 @@ html[data-theme="dark"] .cal-cell.is-selected {
       function safeUrl(u) {
         const v = String(u == null ? "" : u).trim();
         return /^https?:\/\//i.test(v) ? escAttr(v) : "";
+      }
+
+      // ── 🔖 트렌드 레퍼런스 보관함 ─────────────────────
+      function refMetricObj(json) {
+        return (json && typeof json === "object") ? json : {};
+      }
+
+      function refSearchText(r) {
+        return [r.title, r.creator_handle, r.hook_3s, r.scene_flow, r.subtitle_style, r.adaptation_idea]
+          .filter(Boolean).join(" ").toLowerCase();
+      }
+
+      function visibleReferences() {
+        const q = state.refSearch.trim().toLowerCase();
+        return state.references.filter(function (r) {
+          return inTrack(r) && (!q || refSearchText(r).indexOf(q) >= 0);
+        });
+      }
+
+      function renderReferences() {
+        const box = el("refList");
+        const all = state.references.filter(inTrack);
+        const list = visibleReferences();
+        const cnt = el("refCount");
+        if (cnt) cnt.textContent = (state.refSearch.trim() ? list.length + " / " : "") + all.length + "건";
+        if (!list.length) {
+          box.className = "";
+          box.innerHTML = state.references.length
+            ? '<div class="empty">조건에 맞는 레퍼런스가 없어요.<br />다른 트랙이나 검색어로 찾아보세요.</div>'
+            : '<div class="empty">아직 저장된 레퍼런스가 없어요.<br />잘된 콘텐츠를 <b>+ 레퍼런스</b>로 정리해 두세요.</div>';
+          return;
+        }
+        box.className = "cards-grid";
+        box.innerHTML = list.map(function (r) {
+          const m = refMetricObj(r.metrics_json);
+          return '' +
+            '<article class="card ref-card" data-ref-id="' + escAttr(r.id) + '" tabindex="0" role="button">' +
+              '<div class="card-top">' +
+                '<div class="badges">' + trackPill(r.track) +
+                  '<span class="pill src-reference">🔖 레퍼런스</span>' +
+                  (r.linked_content_id ? '<span class="pill st-done">📝 보드 연결됨</span>' : "") +
+                "</div>" +
+                '<span class="pill session">' + esc(r.creator_handle || "출처 미상") + "</span>" +
+              "</div>" +
+              '<h3 class="card-title">' + esc(r.title) + "</h3>" +
+              metricBadgesHtml(m) +
+              (r.hook_3s ? '<p class="card-sub"><span class="meta-label">첫 3초</span>' + esc(excerpt(r.hook_3s, 120)) + "</p>" : "") +
+              (r.adaptation_idea ? '<p class="card-excerpt">💡 ' + esc(excerpt(r.adaptation_idea, 130)) + "</p>" : "") +
+              '<div class="card-foot">' +
+                "<span>" + esc(fmtDateTime(r.created_at)) + " · " + esc(r.created_by || "숀파파") + "</span>" +
+                '<div class="card-actions">' +
+                  '<button type="button" class="btn-ghost solid" data-ref-send="' + escAttr(r.id) + '">📝 제작 보드로</button>' +
+                  '<button type="button" class="btn-ghost" data-ref-edit="' + escAttr(r.id) + '">수정</button>' +
+                  '<button type="button" class="btn-ghost danger" data-ref-del="' + escAttr(r.id) + '">삭제</button>' +
+                "</div>" +
+              "</div>" +
+            "</article>";
+        }).join("");
+      }
+
+      function refBlock(label, text) {
+        if (!hasVal(text)) return "";
+        return '<div class="ref-block"><b>' + esc(label) + "</b><p>" + esc(text) + "</p></div>";
+      }
+
+      function paintRefDetail(r) {
+        el("refDetailTitle").textContent = r.title;
+        el("refDetailPills").innerHTML = trackPill(r.track) +
+          '<span class="pill src-reference">🔖 레퍼런스</span>' +
+          '<span class="pill session">' + esc(r.creator_handle || "출처 미상") + "</span>";
+        const m = refMetricObj(r.metrics_json);
+        const linked = r.linked_content_id ? state.contents.find(function (x) { return x.id === r.linked_content_id; }) : null;
+        let html = '<div class="ref-metrics">';
+        METRIC_KEYS.forEach(function (k) {
+          if (!hasVal(m[k])) return;
+          html += '<span class="pill metric-pill">' + METRIC_META[k].emoji + " " + METRIC_META[k].label + " " + esc(m[k]) + "</span>";
+        });
+        html += "</div>";
+        html += '<p class="img-hint" style="margin:6px 0 0;">입력된 수치만 보여요 — 조회수·저장·공유처럼 확인하지 못한 값은 비워 둡니다.</p>';
+        html += (safeUrl(r.source_url) ? '<div class="ref-block"><b>원본 링크</b><p><a class="link-out" href="' + safeUrl(r.source_url) + '" target="_blank" rel="noopener noreferrer">🔗 ' + esc(shortUrl(r.source_url)) + " ↗</a></p></div>" : "");
+        html += refBlock("첫 3초 후킹", r.hook_3s);
+        html += refBlock("장면 순서", r.scene_flow);
+        html += refBlock("자막 / 연출 방식", r.subtitle_style);
+        html += refBlock("내 주제로 바꿀 아이디어", r.adaptation_idea);
+        if (linked) {
+          html += '<div class="ref-block"><b>연결된 콘텐츠</b><p><button type="button" class="link-btn" data-ref-open-content="' + escAttr(linked.id) + '">📝 ' + esc(linked.title) + " · " + esc(linked.status) + " ↗</button></p></div>";
+        } else if (r.linked_content_id) {
+          html += '<div class="ref-block"><b>연결된 콘텐츠</b><p>연결된 콘텐츠가 삭제되었어요.</p></div>';
+        }
+        html += '<div class="ref-block"><b>등록</b><p>' + esc(fmtDateTime(r.created_at)) + " · " + esc(r.created_by || "숀파파") + "</p></div>";
+        el("refDetailBody").innerHTML = html;
+        el("refDetailSend").disabled = false;
+      }
+
+      function openRefDetail(id) {
+        const r = state.references.find(function (x) { return x.id === id; });
+        if (!r) return;
+        state.refDetailId = id;
+        paintRefDetail(r);
+        closeModal("refModalBackdrop");
+        openModal("refDetailModalBackdrop");
+      }
+
+      function openRefModal(ref) {
+        el("refModalTitle").textContent = ref ? "레퍼런스 수정" : "레퍼런스 등록";
+        el("rId").value = ref ? ref.id : "";
+        const track = ref ? ref.track : (state.track !== "전체" ? state.track : "이슈 SNS");
+        el("rTrack").value = track;
+        el("rTitle").value = ref ? ref.title : "";
+        el("rCreator").value = ref ? (ref.creator_handle || "") : "";
+        el("rUrl").value = ref ? (ref.source_url || "") : "";
+        const m = ref ? refMetricObj(ref.metrics_json) : {};
+        el("rViews").value = hasVal(m.views) ? m.views : "";
+        el("rLikes").value = hasVal(m.likes) ? m.likes : "";
+        el("rComments").value = hasVal(m.comments) ? m.comments : "";
+        el("rSaves").value = hasVal(m.saves) ? m.saves : "";
+        el("rShares").value = hasVal(m.shares) ? m.shares : "";
+        el("rHook").value = ref ? (ref.hook_3s || "") : "";
+        el("rScene").value = ref ? (ref.scene_flow || "") : "";
+        el("rSubtitle").value = ref ? (ref.subtitle_style || "") : "";
+        el("rAdapt").value = ref ? (ref.adaptation_idea || "") : "";
+        el("rAuthor").value = ref ? (ref.created_by || "숀파파") : "숀파파";
+        closeModal("refDetailModalBackdrop");
+        openModal("refModalBackdrop");
+        setTimeout(function () { el("rTitle").focus(); }, 80);
+      }
+
+      function refMetricValue(v) {
+        const s = String(v || "").trim();
+        if (!s) return null;
+        const n = Number(s.replace(/,/g, ""));
+        return (isFinite(n) && /^[0-9.,]+$/.test(s)) ? n : s;
+      }
+
+      async function saveRef(ev) {
+        ev.preventDefault();
+        const id = el("rId").value;
+        const title = el("rTitle").value.trim();
+        if (!title) { showToast("제목을 입력해 주세요"); el("rTitle").focus(); return; }
+        const metrics = {};
+        [["views", "rViews"], ["likes", "rLikes"], ["comments", "rComments"], ["saves", "rSaves"], ["shares", "rShares"]].forEach(function (pair) {
+          const v = refMetricValue(el(pair[1]).value);
+          if (v !== null) metrics[pair[0]] = v;
+        });
+        const payload = {
+          track: el("rTrack").value,
+          title: title,
+          creator_handle: el("rCreator").value.trim() || null,
+          source_url: el("rUrl").value.trim() || null,
+          metrics_json: metrics,
+          hook_3s: el("rHook").value.trim() || null,
+          scene_flow: el("rScene").value.trim() || null,
+          subtitle_style: el("rSubtitle").value.trim() || null,
+          adaptation_idea: el("rAdapt").value.trim() || null,
+          created_by: el("rAuthor").value.trim() || "숀파파",
+          updated_at: new Date().toISOString()
+        };
+        const btn = el("refSaveBtn");
+        btn.disabled = true;
+        const res = id
+          ? await api("/references?id=eq." + encodeURIComponent(id), { method: "PATCH", body: payload, prefer: "return=representation" })
+          : await api("/references", { method: "POST", body: payload, prefer: "return=representation" });
+        btn.disabled = false;
+        if (!res.ok) { showToast((id ? "수정" : "등록") + "에 실패했어요 (" + res.status + ")"); return; }
+        closeModal("refModalBackdrop");
+        await fetchData();
+        showToast(id ? "레퍼런스를 수정했어요 🔖" : "레퍼런스를 저장했어요 🔖");
+      }
+
+      async function deleteRef(id, btn) {
+        if (!btn.dataset.armed) {
+          btn.dataset.armed = "1";
+          const original = btn.textContent;
+          btn.textContent = "정말?";
+          setTimeout(function () { btn.dataset.armed = ""; btn.textContent = original; }, 3500);
+          return;
+        }
+        btn.disabled = true;
+        const res = await api("/references?id=eq." + encodeURIComponent(id), { method: "DELETE", prefer: "return=minimal" });
+        btn.disabled = false;
+        if (!res.ok) { showToast("삭제에 실패했어요 (" + res.status + ")"); return; }
+        if (state.refDetailId === id) closeModal("refDetailModalBackdrop");
+        await fetchData();
+        showToast("레퍼런스를 삭제했어요");
+      }
+
+      function buildRefBody(r) {
+        const m = refMetricObj(r.metrics_json);
+        const metricText = METRIC_KEYS.filter(function (k) { return hasVal(m[k]); }).map(function (k) {
+          return METRIC_META[k].label + " " + m[k];
+        }).join(" · ");
+        const lines = ["[🔖 레퍼런스에서 가져옴]"];
+        lines.push("원본 제목: " + r.title);
+        if (r.creator_handle) lines.push("크리에이터: " + r.creator_handle);
+        if (r.source_url) lines.push("원본 링크: " + r.source_url);
+        if (metricText) lines.push("확인된 반응: " + metricText);
+        [
+          ["첫 3초 후킹", r.hook_3s],
+          ["장면 순서", r.scene_flow],
+          ["자막/연출", r.subtitle_style],
+          ["내 주제로 바꿀 아이디어", r.adaptation_idea]
+        ].forEach(function (b) {
+          if (hasVal(b[1])) lines.push("", b[0] + ": " + b[1]);
+        });
+        lines.push("", "—", "여기부터 우리 버전 기획을 적어 보세요.");
+        return lines.join("\n");
+      }
+
+      async function sendRefToBoard(id, btn) {
+        const r = state.references.find(function (x) { return x.id === id; });
+        if (!r) return;
+        if (btn) btn.disabled = true;
+        const payload = {
+          track: r.track,
+          channel: CHANNEL_DEFAULT[r.track] || "기타",
+          title: r.title,
+          status: "기획",
+          author: r.created_by || "숀파파",
+          body: buildRefBody(r)
+        };
+        const res = await api("/contents", { method: "POST", body: payload, prefer: "return=representation" });
+        if (btn) btn.disabled = false;
+        if (!res.ok) { showToast("제작 보드로 보내지 못했어요 (" + res.status + ")"); return; }
+        const created = Array.isArray(res.data) ? res.data[0] : res.data;
+        const newId = created && created.id;
+        if (newId) {
+          const link = await api("/references?id=eq." + encodeURIComponent(id), {
+            method: "PATCH", body: { linked_content_id: newId, updated_at: new Date().toISOString() }, prefer: "return=minimal"
+          });
+          if (!link.ok) showToast("콘텐츠는 만들었지만 레퍼런스 연결에 실패했어요 (" + link.status + ")");
+        }
+        closeModal("refDetailModalBackdrop");
+        await fetchData();
+        setTab("produce");
+        if (state.track !== "전체" && state.track !== r.track) setTrack(r.track);
+        setStatus("진행 중");
+        if (newId) openDetail(newId);
+        showToast("제작 보드 기획으로 보냈어요 — 카드를 눌러 이어서 편집하세요 📝");
       }
 
       function renderCalendar() {
@@ -4823,16 +5440,201 @@ html[data-theme="dark"] .cal-cell.is-selected {
           "<div><b>발행 예정일</b>" + (c.publish_date ? esc(fmtDate(c.publish_date)) : "미정") + "</div>" +
           "<div><b>등록</b>" + esc(fmtDateTime(c.created_at)) + "</div>" +
           "<div><b>최근 수정</b>" + esc(fmtDateTime(c.updated_at)) + "</div>" +
-          (safeUrl(c.link) ? '<div style="grid-column:1 / -1"><b>발행 링크</b><a href="' + safeUrl(c.link) + '" target="_blank" rel="noopener noreferrer">' + esc(shortUrl(c.link)) + " ↗</a></div>" : "");
+          (safeUrl(c.link) ? '<div style="grid-column:1 / -1"><b>발행 링크</b><a href="' + safeUrl(c.link) + '" target="_blank" rel="noopener noreferrer">' + esc(shortUrl(c.link)) + " ↗</a></div>" : "") +
+          (c.parent_id ? (function () {
+            const parent = state.contents.find(function (x) { return x.id === c.parent_id; });
+            return '<div style="grid-column:1 / -1"><b>원본 콘텐츠</b><button type="button" class="link-btn" data-open-parent="' + escAttr(c.parent_id) + '">🧵 ' + esc(parent ? parent.title : "원본을 찾을 수 없어요") + "</button></div>";
+          })() : "");
 
         el("detailCopyBtn").disabled = !body;
         el("detailDeleteBtn").textContent = "🗑 삭제";
         el("detailDeleteBtn").classList.remove("solid");
         renderDetailStatus(c);
+        paintRetro(c);
+        paintThread(c);
 
         renderDetailPreview(c);
         const made = c.status === "제작완료" || c.status === "발행완료";
         setDetailView(body && (imgs.length > 0 || made) ? "preview" : "text");
+      }
+
+      // ── 📊 성과 돌아보기 · 🔁 스레드 글 변환 ───────────
+      function metricNum(v) {
+        if (!hasVal(v)) return null;
+        const n = Number(String(v).replace(/[,%]/g, "").trim());
+        return isFinite(n) ? n : null;
+      }
+
+      function autoRate(m) {
+        const views = metricNum(m.views);
+        if (!views || views <= 0) return "";
+        let sum = 0;
+        let any = false;
+        ["likes", "comments", "saves", "shares"].forEach(function (k) {
+          const n = metricNum(m[k]);
+          if (n !== null) { sum += n; any = true; }
+        });
+        if (!any) return "";
+        return (Math.round(sum / views * 1000) / 10).toFixed(1);
+      }
+
+      function paintRetro(c) {
+        const m = (c.metrics && typeof c.metrics === "object") ? c.metrics : {};
+        el("mViews").value = hasVal(m.views) ? m.views : "";
+        el("mLikes").value = hasVal(m.likes) ? m.likes : "";
+        el("mSaves").value = hasVal(m.saves) ? m.saves : "";
+        el("mShares").value = hasVal(m.shares) ? m.shares : "";
+        el("mComments").value = hasVal(m.comments) ? m.comments : "";
+        el("mRate").value = hasVal(m.rate) ? String(m.rate).replace(/%$/, "") : "";
+        const ar = autoRate(m);
+        el("mRate").placeholder = ar ? ("자동 " + ar) : "자동 계산";
+        el("mRetroGood").value = c.retro_good || "";
+        el("mRetroImprove").value = c.retro_improve || "";
+        const done = c.status === "발행완료";
+        el("detailRetroHint").textContent = done
+          ? "발행 후 실제 수치를 기록하면 목록 카드에도 배지로 보여요"
+          : "발행완료가 되면 실제 수치로 채워요 (제작완료에서도 미리 기록 가능)";
+        el("retroSavedNote").textContent = "";
+      }
+
+      async function saveRetro() {
+        const c = state.contents.find(function (x) { return x.id === state.detailId; });
+        if (!c) return;
+        const raws = {
+          views: el("mViews").value.trim(),
+          likes: el("mLikes").value.trim(),
+          saves: el("mSaves").value.trim(),
+          shares: el("mShares").value.trim(),
+          comments: el("mComments").value.trim(),
+          rate: el("mRate").value.trim().replace(/%$/, "")
+        };
+        const metrics = {};
+        ["views", "likes", "saves", "shares", "comments"].forEach(function (k) {
+          const v = refMetricValue(raws[k]);
+          if (v !== null) metrics[k] = v;
+        });
+        if (raws.rate) {
+          const rv = refMetricValue(raws.rate);
+          if (rv !== null) metrics.rate = rv;
+        } else {
+          const ar = autoRate(metrics);
+          if (ar) metrics.rate = Number(ar);
+        }
+        const payload = {
+          metrics: metrics,
+          retro_good: el("mRetroGood").value,
+          retro_improve: el("mRetroImprove").value
+        };
+        const btn = el("retroSaveBtn");
+        btn.disabled = true;
+        const res = await api("/contents?id=eq." + encodeURIComponent(c.id), { method: "PATCH", body: payload, prefer: "return=minimal" });
+        btn.disabled = false;
+        if (!res.ok) { showToast("성과를 저장하지 못했어요 (" + res.status + ")"); return; }
+        c.metrics = metrics;
+        c.retro_good = payload.retro_good;
+        c.retro_improve = payload.retro_improve;
+        el("mRate").value = hasVal(metrics.rate) ? String(metrics.rate) : "";
+        const ar = autoRate(metrics);
+        el("mRate").placeholder = ar ? ("자동 " + ar) : "자동 계산";
+        el("retroSavedNote").textContent = "저장됨 · " + fmtDateTime(new Date().toISOString());
+        renderContents();
+        showToast("성과를 저장했어요 📊");
+      }
+
+      function paintThread(c) {
+        let td = c.thread_draft;
+        if (typeof td === "string") {
+          try { td = JSON.parse(td); } catch (e) { td = { body: td }; }
+        }
+        if (!td || typeof td !== "object") td = {};
+        el("tHook").value = td.hook || "";
+        el("tBody").value = td.body || "";
+        el("tQuestion").value = td.question || "";
+        const made = c.status === "제작완료" || c.status === "발행완료";
+        ["tHook", "tBody", "tQuestion"].forEach(function (id) { el(id).disabled = !made; });
+        el("threadSaveBtn").disabled = !made;
+        el("threadCopyBtn").disabled = !made;
+        el("detailThreadSection").classList.toggle("is-readonly", !made);
+        el("detailThreadHint").textContent = made
+          ? "첫 줄 후킹 + 경험 문장 + 댓글 유도 질문으로 스레드 초안을 만들고 새 카드로 복제"
+          : "제작완료·발행완료 항목에서 스레드 글로 변환할 수 있어요";
+        el("threadSavedNote").textContent = "";
+      }
+
+      function readThreadDraft() {
+        return {
+          hook: el("tHook").value.trim(),
+          body: el("tBody").value.trim(),
+          question: el("tQuestion").value.trim()
+        };
+      }
+
+      function threadText(td) {
+        const parts = [];
+        if (td.hook) parts.push(td.hook);
+        if (td.body) parts.push(td.body);
+        if (td.question) parts.push("💬 " + td.question);
+        return parts.join("\n\n");
+      }
+
+      async function saveThreadDraft(showMsg) {
+        const c = state.contents.find(function (x) { return x.id === state.detailId; });
+        if (!c) return null;
+        const td = readThreadDraft();
+        const res = await api("/contents?id=eq." + encodeURIComponent(c.id), {
+          method: "PATCH", body: { thread_draft: td }, prefer: "return=minimal"
+        });
+        if (!res.ok) { showToast("스레드 초안을 저장하지 못했어요 (" + res.status + ")"); return null; }
+        c.thread_draft = td;
+        el("threadSavedNote").textContent = "저장됨 · " + fmtDateTime(new Date().toISOString());
+        if (showMsg) showToast("스레드 초안을 저장했어요 🔁");
+        return td;
+      }
+
+      async function copyThreadCard() {
+        const c = state.contents.find(function (x) { return x.id === state.detailId; });
+        if (!c) return;
+        const made = c.status === "제작완료" || c.status === "발행완료";
+        if (!made) { showToast("제작완료·발행완료 항목에서 스레드로 변환할 수 있어요"); return; }
+        let td = readThreadDraft();
+        if (!td.hook && !td.body && !td.question) {
+          // 비어 있으면 제목·본문에서 초안을 자동으로 채워 준다
+          td = {
+            hook: c.title || "",
+            body: (c.body || "").trim(),
+            question: "여러분은 어떻게 생각하세요? 댓글로 알려 주세요."
+          };
+          el("tHook").value = td.hook;
+          el("tBody").value = td.body;
+          el("tQuestion").value = td.question;
+        }
+        if (!threadText(td)) { showToast("스레드 초안 내용을 먼저 적어 주세요"); el("tHook").focus(); return; }
+        const saved = await saveThreadDraft(false);
+        if (!saved) return;
+        const btn = el("threadCopyBtn");
+        btn.disabled = true;
+        const baseTitle = String(c.title || "").replace(/\s*[\(（]스레드[\)）]\s*$/, "");
+        const payload = {
+          track: c.track,
+          channel: "스레드",
+          title: baseTitle + " (스레드)",
+          status: "초안",
+          author: c.author || "숀파파",
+          body: threadText(td),
+          parent_id: c.id,
+          thread_draft: td
+        };
+        const res = await api("/contents", { method: "POST", body: payload, prefer: "return=representation" });
+        btn.disabled = false;
+        if (!res.ok) { showToast("스레드 카드를 만들지 못했어요 (" + res.status + ")"); return; }
+        const created = Array.isArray(res.data) ? res.data[0] : res.data;
+        closeModal("detailModalBackdrop");
+        await fetchData();
+        setTab("produce");
+        if (state.track !== "전체" && state.track !== c.track) setTrack(c.track);
+        setStatus("진행 중");
+        if (created && created.id) openDetail(created.id);
+        showToast("스레드 카드로 복제했어요 🧵 초안 상태로 만들었어요");
       }
 
       // ── 발행 미리보기 ────────────────────────────────
@@ -5440,6 +6242,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
           prefer: "return=representation",
           body: {
             track: state.quickTrack,
+            source_type: state.quickSourceType,
             title: title,
             memo: el("quickMemo").value.trim(),
             source_url: el("quickSource").value.trim() || null,
@@ -5460,6 +6263,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
         if (!i) return;
         el("iId").value = i.id;
         el("iTrack").value = i.track;
+        el("iSourceType").value = i.source_type || "정기이슈";
         el("iTitle").value = i.title;
         el("iMemo").value = i.memo || "";
         el("iSource").value = i.source_url || "";
@@ -5474,6 +6278,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
         const id = el("iId").value;
         const payload = {
           track: el("iTrack").value,
+          source_type: el("iSourceType").value || "정기이슈",
           title: el("iTitle").value.trim(),
           memo: el("iMemo").value,
           source_url: el("iSource").value.trim() || null,
@@ -5521,11 +6326,99 @@ html[data-theme="dark"] .cal-cell.is-selected {
         });
       }
 
+      // ── 🪞 계정 프로필 & 팔로워 메모 ────────────────
+      function cloneChecklist(list) {
+        return (Array.isArray(list) ? list : []).map(function (it) {
+          return { text: String((it && it.text) || ""), done: !!(it && it.done) };
+        });
+      }
+
+      function loadAcctTrack(track) {
+        state.acctTrack = track;
+        const row = state.accountNotes.find(function (n) { return n.track === track; });
+        state.acctDraft = row
+          ? { track: track, bio_checklist: cloneChecklist(row.bio_checklist), memo: row.memo || "" }
+          : { track: track, bio_checklist: [], memo: "" };
+        const tabs = el("acctTrackTabs").querySelectorAll(".acct-tab");
+        for (let i = 0; i < tabs.length; i++) {
+          tabs[i].classList.toggle("active", tabs[i].getAttribute("data-acct-track") === track);
+        }
+        el("acctHandle").textContent = "계정 " + (ACCOUNT_HANDLES[track] || "") + " · " + (TRACK_META[track] ? TRACK_META[track].label : track);
+        renderAcctChecklist();
+        el("acctMemo").value = state.acctDraft.memo || "";
+        el("acctSavedNote").textContent = "";
+      }
+
+      function syncAcctDraftFromDom() {
+        if (!state.acctDraft) return;
+        const items = [];
+        const rows = el("acctChecklist").querySelectorAll(".chk-item");
+        for (let i = 0; i < rows.length; i++) {
+          const cb = rows[i].querySelector("input[type=checkbox]");
+          const tx = rows[i].querySelector(".chk-text");
+          items.push({ text: tx ? tx.value : "", done: !!(cb && cb.checked) });
+        }
+        state.acctDraft.bio_checklist = items;
+        state.acctDraft.memo = el("acctMemo").value;
+      }
+
+      function renderAcctChecklist() {
+        const box = el("acctChecklist");
+        const list = (state.acctDraft && state.acctDraft.bio_checklist) || [];
+        if (!list.length) {
+          box.innerHTML = '<div class="acct-empty">아직 체크 항목이 없어요. 아래 <b>+ 체크 항목 추가</b>로 만들어 보세요.</div>';
+          return;
+        }
+        box.innerHTML = list.map(function (it, i) {
+          return '<div class="chk-item' + (it.done ? " is-done" : "") + '" data-chk-idx="' + i + '">' +
+            '<input type="checkbox" ' + (it.done ? "checked" : "") + ' aria-label="완료 체크" />' +
+            '<input type="text" class="chk-text" value="' + escAttr(it.text || "") + '" placeholder="체크 항목 (예: 프로필 사진 바꾸기)" />' +
+            '<button type="button" class="chk-del" data-chk-del="' + i + '" aria-label="항목 삭제">✕</button>' +
+          '</div>';
+        }).join("");
+      }
+
+      function openAccountModal() {
+        const track = state.track !== "전체" ? state.track : (state.acctTrack || "이슈 SNS");
+        loadAcctTrack(track);
+        openModal("accountModalBackdrop");
+      }
+
+      async function saveAccountNote() {
+        syncAcctDraftFromDom();
+        const d = state.acctDraft;
+        if (!d) return;
+        const checklist = d.bio_checklist
+          .map(function (it) { return { text: String(it.text || "").trim(), done: !!it.done }; })
+          .filter(function (it) { return it.text; });
+        const payload = {
+          track: d.track,
+          bio_checklist: checklist,
+          memo: String(d.memo || ""),
+          updated_at: new Date().toISOString()
+        };
+        const btn = el("acctSaveBtn");
+        btn.disabled = true;
+        const res = await api("/account_notes?on_conflict=track", {
+          method: "POST", body: payload, prefer: "resolution=merge-duplicates,return=representation"
+        });
+        btn.disabled = false;
+        if (!res.ok) { showToast("계정 메모를 저장하지 못했어요 (" + res.status + ")"); return; }
+        d.bio_checklist = cloneChecklist(checklist);
+        d.memo = payload.memo;
+        const rows = state.accountNotes.filter(function (n) { return n.track !== d.track; });
+        rows.push(payload);
+        state.accountNotes = rows;
+        renderAcctChecklist();
+        el("acctSavedNote").textContent = "저장됨 · " + fmtDateTime(new Date().toISOString());
+        showToast("계정 메모를 저장했어요 🪞");
+      }
+
       // ── 탭 / 필터 ────────────────────────────────────
       function setTab(tab) {
         state.tab = tab;
-        const map = { produce: "panelProduce", ideas: "panelIdeas", calendar: "panelCalendar" };
-        const btnMap = { produce: "tabProduce", ideas: "tabIdeas", calendar: "tabCalendar" };
+        const map = { produce: "panelProduce", ideas: "panelIdeas", calendar: "panelCalendar", refs: "panelRefs" };
+        const btnMap = { produce: "tabProduce", ideas: "tabIdeas", calendar: "tabCalendar", refs: "tabRefs" };
         Object.keys(map).forEach(function (k) {
           el(map[k]).classList.toggle("hidden", k !== tab);
           const b = el(btnMap[k]);
@@ -5533,6 +6426,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
           b.setAttribute("aria-selected", k === tab ? "true" : "false");
         });
         el("statusFilters").classList.toggle("hidden", tab !== "produce");
+        el("btnAddContent").textContent = tab === "refs" ? "+ 레퍼런스" : "+ 새 콘텐츠";
       }
 
       function setTrack(track) {
@@ -5544,6 +6438,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
         renderStats();
         renderContents();
         renderIdeas();
+        renderReferences();
         renderCalendar();
         renderDayPanel();
       }
@@ -5572,6 +6467,15 @@ html[data-theme="dark"] .cal-cell.is-selected {
         renderIdeas();
       }
 
+      function setIdeaSource(f) {
+        state.ideaSource = f;
+        const chips = el("ideaSourceFilters").querySelectorAll(".chip");
+        for (let i = 0; i < chips.length; i++) {
+          chips[i].classList.toggle("active", chips[i].getAttribute("data-idea-source") === f);
+        }
+        renderIdeas();
+      }
+
       // ── 잠금 / 해제 ──────────────────────────────────
       function showLock(message) {
         el("lockScreen").style.display = "flex";
@@ -5579,6 +6483,9 @@ html[data-theme="dark"] .cal-cell.is-selected {
         el("lockError").textContent = message || "";
         state.contents = [];
         state.ideas = [];
+        state.references = [];
+        state.accountNotes = [];
+        state.acctDraft = null;
         if (el("lightbox").classList.contains("open")) closeLightbox();
         pauseVideosIn(document.body, true);
         clearImageCache();
@@ -5639,9 +6546,105 @@ html[data-theme="dark"] .cal-cell.is-selected {
         el("tabProduce").addEventListener("click", function () { setTab("produce"); });
         el("tabIdeas").addEventListener("click", function () { setTab("ideas"); });
         el("tabCalendar").addEventListener("click", function () { setTab("calendar"); });
+        el("tabRefs").addEventListener("click", function () { setTab("refs"); });
 
         el("btnAddContent").addEventListener("click", function () {
+          if (state.tab === "refs") { openRefModal(null); return; }
           openContentModal(state.tab === "calendar" ? { publish_date: state.selectedDate } : {});
+        });
+
+        // 🪞 계정 메모
+        el("btnAccountMemo").addEventListener("click", openAccountModal);
+        el("accountModalClose").addEventListener("click", function () { closeModal("accountModalBackdrop"); });
+        el("accountCancelBtn").addEventListener("click", function () { closeModal("accountModalBackdrop"); });
+        el("acctSaveBtn").addEventListener("click", saveAccountNote);
+        el("acctTrackTabs").addEventListener("click", function (ev) {
+          const b = ev.target.closest("[data-acct-track]");
+          if (!b) return;
+          syncAcctDraftFromDom();
+          loadAcctTrack(b.getAttribute("data-acct-track"));
+        });
+        el("acctAddItem").addEventListener("click", function () {
+          syncAcctDraftFromDom();
+          if (!state.acctDraft) return;
+          state.acctDraft.bio_checklist.push({ text: "", done: false });
+          renderAcctChecklist();
+          const rows = el("acctChecklist").querySelectorAll(".chk-text");
+          if (rows.length) rows[rows.length - 1].focus();
+        });
+        el("acctChecklist").addEventListener("change", function (ev) {
+          const row = ev.target.closest(".chk-item");
+          if (!row) return;
+          if (ev.target.type === "checkbox") row.classList.toggle("is-done", ev.target.checked);
+          syncAcctDraftFromDom();
+        });
+        el("acctChecklist").addEventListener("click", function (ev) {
+          const del = ev.target.closest("[data-chk-del]");
+          if (!del) return;
+          syncAcctDraftFromDom();
+          const idx = Number(del.getAttribute("data-chk-del"));
+          if (state.acctDraft) state.acctDraft.bio_checklist.splice(idx, 1);
+          renderAcctChecklist();
+        });
+
+        // 🔖 레퍼런스
+        el("refSearch").addEventListener("input", function () {
+          state.refSearch = el("refSearch").value;
+          renderReferences();
+        });
+        el("refList").addEventListener("click", function (ev) {
+          const send = ev.target.closest("[data-ref-send]");
+          if (send) { sendRefToBoard(send.getAttribute("data-ref-send"), send); return; }
+          const edit = ev.target.closest("[data-ref-edit]");
+          if (edit) {
+            const r = state.references.find(function (x) { return x.id === edit.getAttribute("data-ref-edit"); });
+            if (r) openRefModal(r);
+            return;
+          }
+          const del = ev.target.closest("[data-ref-del]");
+          if (del) { deleteRef(del.getAttribute("data-ref-del"), del); return; }
+          const card = ev.target.closest("[data-ref-id]");
+          if (card) openRefDetail(card.getAttribute("data-ref-id"));
+        });
+        el("refList").addEventListener("keydown", function (ev) {
+          if (ev.key !== "Enter" && ev.key !== " ") return;
+          if (ev.target.closest("button")) return;
+          const card = ev.target.closest("[data-ref-id]");
+          if (card) { ev.preventDefault(); openRefDetail(card.getAttribute("data-ref-id")); }
+        });
+        el("refForm").addEventListener("submit", saveRef);
+        el("refCancelBtn").addEventListener("click", function () { closeModal("refModalBackdrop"); });
+        el("refModalClose").addEventListener("click", function () { closeModal("refModalBackdrop"); });
+        el("refDetailClose").addEventListener("click", function () { closeModal("refDetailModalBackdrop"); });
+        el("refDetailCloseX").addEventListener("click", function () { closeModal("refDetailModalBackdrop"); });
+        el("refDetailEdit").addEventListener("click", function () {
+          const r = state.references.find(function (x) { return x.id === state.refDetailId; });
+          if (r) openRefModal(r);
+        });
+        el("refDetailSend").addEventListener("click", function () {
+          sendRefToBoard(state.refDetailId, el("refDetailSend"));
+        });
+        el("refDetailDel").addEventListener("click", function () {
+          deleteRef(state.refDetailId, el("refDetailDel"));
+        });
+        el("refDetailBody").addEventListener("click", function (ev) {
+          const b = ev.target.closest("[data-ref-open-content]");
+          if (!b) return;
+          const cid = b.getAttribute("data-ref-open-content");
+          closeModal("refDetailModalBackdrop");
+          setTab("produce");
+          if (state.track !== "전체") setTrack("전체");
+          setStatus("전체");
+          openDetail(cid);
+        });
+
+        // 📊 성과 돌아보기 · 🔁 스레드 글 변환
+        el("retroSaveBtn").addEventListener("click", saveRetro);
+        el("threadSaveBtn").addEventListener("click", function () { saveThreadDraft(true); });
+        el("threadCopyBtn").addEventListener("click", copyThreadCard);
+        el("detailMeta").addEventListener("click", function (ev) {
+          const b = ev.target.closest("[data-open-parent]");
+          if (b) openDetail(b.getAttribute("data-open-parent"));
         });
 
         el("trackChips").addEventListener("click", function (ev) {
@@ -5688,11 +6691,25 @@ html[data-theme="dark"] .cal-cell.is-selected {
           if (b) setIdeaFilter(b.getAttribute("data-idea-filter"));
         });
 
+        el("ideaSourceFilters").addEventListener("click", function (ev) {
+          const b = ev.target.closest(".chip");
+          if (b) setIdeaSource(b.getAttribute("data-idea-source"));
+        });
+
         el("quickTrackChips").addEventListener("click", function (ev) {
           const b = ev.target.closest(".option-chip");
           if (!b) return;
           state.quickTrack = b.getAttribute("data-quick-track");
           el("quickTrackChips").querySelectorAll(".option-chip").forEach(function (c) {
+            c.classList.toggle("active", c === b);
+          });
+        });
+
+        el("quickSourceTypeChips").addEventListener("click", function (ev) {
+          const b = ev.target.closest(".option-chip");
+          if (!b) return;
+          state.quickSourceType = b.getAttribute("data-quick-source-type");
+          el("quickSourceTypeChips").querySelectorAll(".option-chip").forEach(function (c) {
             c.classList.toggle("active", c === b);
           });
         });
