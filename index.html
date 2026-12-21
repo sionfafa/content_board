@@ -5394,6 +5394,8 @@ html[data-theme="dark"] .cal-cell.is-selected {
         renderDayPanel();
         paintDetailHeaders(c);
         renderDetailStatus(c);
+        paintRetro(c);
+        paintThread(c);
         const dropped = !statusMatches(status, state.status);
         showToast("‘" + status + "’로 바꿨어요" + (dropped ? " — 지금 목록에서는 빠졌어요" : ""));
         await fetchData();
@@ -5401,6 +5403,8 @@ html[data-theme="dark"] .cal-cell.is-selected {
         if (fresh && state.detailId === id) {
           paintDetailHeaders(fresh);
           renderDetailStatus(fresh);
+          paintRetro(fresh);
+          paintThread(fresh);
         }
       }
 
