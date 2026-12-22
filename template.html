@@ -2619,7 +2619,7 @@
           if (cur.pending) return cur;                                            // 서명 요청 진행 중이면 같은 결과를 기다린다
           if (cur.url && cur.expiresAt - VIDEO_CACHE_MARGIN_MS > now) return cur; // 만료 5분 전까지는 재사용
         }
-        const entry = { url: "", expiresAt: 0, failed: false, pending: true, blob: false };
+        const entry = { url: "", expiresAt: 0, failed: false, pending: true, blob: false, networkError: false };
         entry.promise = (async function () {
           let url = "";
           let fallbackOk = false;   // sign API가 권한/미지원(400·403·404·405·501)으로 명시 거부했을 때만 Blob 폴백
@@ -2634,8 +2634,10 @@
               if (!url) fallbackOk = true;   // 응답 형식이 서명 URL을 주지 않는 미지원 서버
             } else if (res.status === 400 || res.status === 403 || res.status === 404 || res.status === 405 || res.status === 501) {
               fallbackOk = true;
+            } else {
+              entry.networkError = true;   // 401·429·5xx 등 일시 오류는 대용량 Blob으로 받지 않고 재시도 안내
             }
-          } catch (e) { url = ""; fallbackOk = false; }   // 일시 네트워크 중단·취소는 대용량 Blob으로 받지 않는다
+          } catch (e) { url = ""; fallbackOk = false; entry.networkError = true; }   // 일시 네트워크 중단·취소도 Blob으로 받지 않는다
           if (!url && fallbackOk) {
             try {
               const blob = imageEntry(path);
@@ -3018,7 +3020,7 @@
             });
           }
           const apply = function (url) {
-            if (!url) { markVideoFailed(node, "파일이 삭제되었거나 주소를 찾지 못했어요."); return; }
+            if (!url) { markVideoFailed(node, entry.networkError ? "일시적인 연결 문제예요. 다시 시도해 주세요." : "파일이 삭제되었거나 주소를 찾지 못했어요."); return; }
             node.classList.remove("failed");
             const tile = node.closest(".img-tile, .thumb-vid, .pv-slide");
             if (tile) tile.classList.remove("is-failed");
