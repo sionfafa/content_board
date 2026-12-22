@@ -3263,9 +3263,134 @@ html[data-theme="dark"] .cal-cell.is-selected {
     .chk-item .chk-del:hover { color: var(--danger); background: var(--danger-soft); }
     .acct-empty { font-size: 12px; color: var(--faint); padding: 8px 2px; }
 
+    /* ── 단계 넘기기 버튼 (카드 · 상세 공통) ── */
+    .btn-advance {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 44px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 12px;
+      background-image: linear-gradient(120deg, #059669 0%, #10B981 100%);
+      color: #fff;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+      cursor: pointer;
+      box-shadow: 0 8px 18px -8px rgba(5, 150, 105, 0.55);
+      transition: transform 0.12s ease, filter 0.16s ease, box-shadow 0.16s ease;
+      white-space: nowrap;
+    }
+    .btn-advance:hover { filter: saturate(1.08); transform: translateY(-1px); }
+    .btn-advance:active { transform: scale(0.98); }
+    .btn-advance:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-advance[data-next="초안"] { background-image: linear-gradient(120deg, #4338CA 0%, #6366F1 100%); box-shadow: 0 8px 18px -8px rgba(67, 56, 202, 0.55); }
+    .btn-advance[data-next="제작완료"] { background-image: linear-gradient(120deg, #6D28D9 0%, #8B5CF6 100%); box-shadow: 0 8px 18px -8px rgba(109, 40, 217, 0.55); }
+    .btn-advance.detail-advance { width: 100%; min-height: 48px; margin-top: 10px; font-size: 14px; border-radius: 14px; }
+    .btn-advance.detail-advance[hidden] { display: none; }
+    .card-foot .card-actions .btn-advance { width: auto; }
+
+    /* ── 발행 캘린더: 필터 · 건수 배지 · 색 = 트랙 / 모양 = 상태 ── */
+    .cal-filter-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .cal-filter-row .chip {
+      min-height: 40px;
+      padding: 0 13px;
+      font-size: 12px;
+    }
+    .cal-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 21px;
+      height: 21px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: rgba(100, 116, 139, 0.14);
+      color: #475569;
+      font-size: 10.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    html[data-theme="dark"] .cal-count { background: rgba(148, 163, 184, 0.2); color: #CBD5E1; }
+
+    /* 색상 = 트랙 */
+    .cal-badge.issue { background: rgba(124, 58, 237, 0.12); color: #6D28D9; }
+    .cal-badge.kids { background: rgba(236, 72, 153, 0.12); color: #BE185D; }
+    html[data-theme="dark"] .cal-badge.issue { background: rgba(167, 139, 250, 0.2); color: #DDD6FE; }
+    html[data-theme="dark"] .cal-badge.kids { background: rgba(244, 114, 182, 0.2); color: #FBCFE8; }
+
+    /* 모양 = 상태: 발행완료 ● (채운 원) / 예정 ○ (빈 테두리 원) */
+    .cal-badge .b-dot { width: 6px; height: 6px; }
+    .cal-badge.is-pub .b-dot { background: currentColor; box-shadow: none; }
+    .cal-badge:not(.is-pub) .b-dot { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
+
+    .legend-shape {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .legend-shape.is-pub { background: #6D28D9; }
+    .legend-shape.is-plan { box-shadow: inset 0 0 0 1.5px #6D28D9; }
+    .legend-swatch.sw-issue { background: #7C3AED; }
+    .legend-swatch.sw-kids { background: #EC4899; }
+    .legend-swatch.sw-pub { background: #10B981; }
+
+    /* 오늘(KST) 이전인데 아직 발행완료가 아닌 항목이 있는 날 — 은은한 지난 일정 표시 */
+    .cal-cell.is-past-missed {
+      border-style: dashed;
+      border-color: rgba(249, 115, 22, 0.5);
+      background-image: linear-gradient(155deg, rgba(249, 115, 22, 0.10) 0%, rgba(249, 115, 22, 0.02) 100%);
+    }
+    html[data-theme="dark"] .cal-cell.is-past-missed {
+      border-color: rgba(251, 146, 60, 0.45);
+      background-image: linear-gradient(155deg, rgba(251, 146, 60, 0.14) 0%, rgba(251, 146, 60, 0.03) 100%);
+    }
+    .past-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(249, 115, 22, 0.14);
+      color: #C2410C;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    html[data-theme="dark"] .past-tag { background: rgba(251, 146, 60, 0.18); color: #FDBA74; }
+
+    .day-item .d-dot { width: 9px; height: 9px; }
+    .day-item .d-dot.issue { color: #7C3AED; }
+    .day-item .d-dot.kids { color: #EC4899; }
+    .day-item .d-dot.is-pub { background: currentColor; box-shadow: none; }
+    .day-item .d-dot:not(.is-pub) { background: transparent; box-shadow: inset 0 0 0 2px currentColor; }
+    .day-item-main { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
+    .day-item-main .day-item-title { display: block; flex: none; }
+    .day-item-sub { font-size: 11px; font-weight: 600; color: var(--faint); letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
     @media (max-width: 560px) {
       .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .track-row .memo-btn { margin-left: 0; }
+      .card-foot .card-actions { width: 100%; margin-left: 0; }
+      .card-foot .card-actions .btn-advance { width: 100%; }
+      .cal-filter-row .chip { min-height: 44px; }
+      /* 모바일 셀 높이 고정 — 점 최대 3개 + +N */
+      .cal-cell { height: 66px; min-height: 66px; max-height: 66px; padding: 4px 3px 5px; gap: 2px; }
+      .cal-badges { flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 2px; }
+      .cal-badge .b-dot { width: 7px; height: 7px; }
+      .cal-more { display: inline; font-size: 9px; padding-left: 0; }
+      .cal-count { min-width: 18px; height: 18px; font-size: 9.5px; padding: 0 4px; }
     }
   </style>
 </head>
@@ -3399,11 +3524,16 @@ html[data-theme="dark"] .cal-cell.is-selected {
             <button type="button" class="cal-nav-btn" id="calNext" aria-label="다음 달">›</button>
           </div>
           <div class="cal-legend" aria-label="범례">
-            <span class="legend-item"><span class="legend-swatch sw-plan"></span>기획</span>
-            <span class="legend-item"><span class="legend-swatch sw-draft"></span>초안</span>
-            <span class="legend-item"><span class="legend-swatch sw-made"></span>제작완료</span>
-            <span class="legend-item"><span class="legend-swatch sw-done"></span>발행완료</span>
+            <span class="legend-item"><span class="legend-shape is-pub"></span>발행완료</span>
+            <span class="legend-item"><span class="legend-shape is-plan"></span>예정</span>
+            <span class="legend-item"><span class="legend-swatch sw-issue"></span>이슈 SNS</span>
+            <span class="legend-item"><span class="legend-swatch sw-kids"></span>자녀 인스타</span>
           </div>
+        </div>
+        <div class="cal-filter-row" id="calFilter" role="group" aria-label="달력 표시 필터">
+          <button type="button" class="chip active" data-cal-filter="전체">전체</button>
+          <button type="button" class="chip" data-cal-filter="발행완료만">✅ 발행완료만</button>
+          <button type="button" class="chip" data-cal-filter="예정">⏳ 예정(제작중·완료)</button>
         </div>
         <div class="cal-weekdays" aria-hidden="true">
           <span class="cal-weekday sun">일</span>
@@ -3527,6 +3657,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
         <div class="status-quick" id="detailStatusQuick" aria-label="상태 바로 바꾸기">
           <span class="sq-label">상태</span>
         </div>
+        <button type="button" class="btn-advance detail-advance" id="detailAdvanceBtn" hidden>🚀 발행완료로 넘기기</button>
         <div class="view-switch" id="detailViewSwitch" role="tablist" aria-label="보기 전환">
           <button type="button" class="vs-btn" id="viewPreviewBtn" data-view="preview" role="tab" aria-selected="false">👀 발행 미리보기</button>
           <button type="button" class="vs-btn" id="viewTextBtn" data-view="text" role="tab" aria-selected="false">📝 원본·텍스트</button>
@@ -3855,6 +3986,13 @@ html[data-theme="dark"] .cal-cell.is-selected {
         "제작완료": { cls: "st-made", emoji: "🎬", dot: "made" },
         "발행완료": { cls: "st-done", emoji: "✅", dot: "done" }
       };
+      // 단계는 하나의 status 값으로만 소유한다 — 다음 단계로 넘기면 이전 단계 목록에서는 빠진다
+      const NEXT_STATUS = { "기획": "초안", "초안": "제작완료", "제작완료": "발행완료" };
+      const NEXT_ACTION_META = {
+        "초안": { label: "초안으로 넘기기", emoji: "✍️" },
+        "제작완료": { label: "제작완료로 넘기기", emoji: "🎬" },
+        "발행완료": { label: "발행완료로 넘기기", emoji: "🚀" }
+      };
       // 묶음 필터 — 현황 카드와 상태 칩이 같은 말을 쓴다
       const STATUS_GROUPS = {
         "진행 중": ["기획", "초안"],
@@ -3900,6 +4038,8 @@ html[data-theme="dark"] .cal-cell.is-selected {
         acctDraft: null,
         calMonth: todayStr().slice(0, 7),
         selectedDate: todayStr(),
+        // 달력 표시 필터: 전체 | 발행완료만 | 예정(제작중·완료)
+        calFilter: "전체",
         session: null,
         syncing: false,
         lastSync: null,
@@ -3923,6 +4063,32 @@ html[data-theme="dark"] .cal-cell.is-selected {
       // ── 날짜 헬퍼 (KST 고정) ──────────────────────────
       function todayStr() {
         return new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      }
+
+      // ISO 타임스탬프를 KST 날짜(YYYY-MM-DD)로
+      function kstDateStr(iso) {
+        if (!iso) return "";
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return "";
+        return new Date(d.getTime() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      }
+
+      // 달력 배치 기준 — publish_date 최우선(수정해도 달력이 움직이지 않게).
+      // publish_date가 비어 있을 때만 최근 수정(updated_at KST), 그것도 없으면 등록일(created_at KST)
+      function calendarDateOf(c) {
+        return c.publish_date || kstDateStr(c.updated_at) || kstDateStr(c.created_at);
+      }
+
+      // 색상 = 트랙(보라 이슈 / 분홍 자녀), 모양 = 상태(발행완료 ● / 예정 ○)
+      function calKindOf(c) {
+        return c.track === "자녀 인스타" ? "kids" : "issue";
+      }
+
+      function calendarVisible(c) {
+        if (!inTrack(c)) return false;
+        if (state.calFilter === "발행완료만") return c.status === "발행완료";
+        if (state.calFilter === "예정") return c.status !== "발행완료";
+        return true;
       }
 
       function parseDateParts(str) {
@@ -4709,7 +4875,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
       }
 
       function contentsOn(dateStr) {
-        return state.contents.filter(function (c) { return inTrack(c) && c.publish_date === dateStr; });
+        return state.contents.filter(function (c) { return calendarVisible(c) && calendarDateOf(c) === dateStr; });
       }
 
       // ── 렌더 ─────────────────────────────────────────
@@ -4848,12 +5014,26 @@ html[data-theme="dark"] .cal-cell.is-selected {
                 : '<p class="card-sub"><span class="meta-label">본문</span>아직 비어 있어요</p>') +
               (c.feedback ? '<p class="card-sub"><span class="meta-label">피드백</span>' + esc(c.feedback) + "</p>" : "") +
               '<div class="card-foot">' +
-                "<span>" + (c.publish_date ? "📅 " + fmtDate(c.publish_date) : "📅 발행일 미정") + "</span>" +
+                "<span>" + (c.status === "발행완료"
+                  ? "✅ 발행완료 " + fmtDate(kstDateStr(c.updated_at) || c.publish_date || "") + (c.publish_date ? " · 예정 " + fmtDate(c.publish_date) : "")
+                  : (c.publish_date ? "📅 " + fmtDate(c.publish_date) : "📅 발행일 미정")) + "</span>" +
                 "<span>" + esc(c.author || "숀파파") + "</span>" +
+                cardAdvanceHtml(c) +
               "</div>" +
             "</article>";
         }).join("");
         hydrateImageEls(box);
+      }
+
+      // 카드 하단 단계 넘기기 버튼 — 이전 단계에서는 사라지고 다음 단계에서만 보인다
+      function cardAdvanceHtml(c) {
+        const next = NEXT_STATUS[c.status] || "";
+        if (!next) return "";
+        const m = NEXT_ACTION_META[next];
+        return '<div class="card-actions">' +
+          '<button type="button" class="btn-advance" data-next="' + escAttr(next) + '" data-advance-id="' + escAttr(c.id) + '" aria-label="' + escAttr(m.label) + '">' +
+            m.emoji + " " + esc(m.label) +
+          "</button></div>";
       }
 
       function cardThumbsHtml(imgs, isReelSingle) {
@@ -5174,20 +5354,26 @@ html[data-theme="dark"] .cal-cell.is-selected {
           const dateStr = y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0");
           const wd = (startDay + d - 1) % 7;
           const items = contentsOn(dateStr);
-          const shown = items.slice(0, 2);
+          // 칸당 점 최대 3개 + 나머지는 +N
+          const shown = items.slice(0, 3);
           const badges = shown.map(function (c) {
-            const st = STATUS_META[c.status] || STATUS_META["기획"];
-            return '<span class="cal-badge ' + st.dot + '" title="' + escAttr(c.title) + '">' +
+            const isPub = c.status === "발행완료";
+            return '<span class="cal-badge ' + calKindOf(c) + (isPub ? " is-pub" : "") + '" title="' + escAttr(c.title) + '">' +
               '<span class="b-dot"></span><span class="b-text">' + esc(c.title) + "</span></span>";
           }).join("");
           const more = items.length > shown.length ? '<span class="cal-more">+' + (items.length - shown.length) + "</span>" : "";
+          // 오늘(KST) 이전인데 아직 발행완료가 아닌 항목이 있는 날 — 은은한 '지난 일정' 표시
+          const pastMissed = dateStr < today && items.some(function (c) { return c.status !== "발행완료"; });
           const cls = "cal-cell" +
             (wd === 0 ? " is-sunday" : "") +
             (dateStr === today ? " is-today" : "") +
-            (dateStr === state.selectedDate ? " is-selected" : "");
+            (dateStr === state.selectedDate ? " is-selected" : "") +
+            (pastMissed ? " is-past-missed" : "");
           cells.push(
-            '<button type="button" class="' + cls + '" data-date="' + dateStr + '" aria-label="' + dateStr + '">' +
-              '<span class="cal-dayrow"><span class="cal-daynum">' + d + "</span></span>" +
+            '<button type="button" class="' + cls + '" data-date="' + dateStr + '" aria-label="' + dateStr + ' ' + items.length + '건">' +
+              '<span class="cal-dayrow"><span class="cal-daynum">' + d + "</span>" +
+                (items.length ? '<span class="cal-count" title="' + items.length + '건">' + items.length + "</span>" : "") +
+              "</span>" +
               '<span class="cal-badges">' + badges + more + "</span>" +
             "</button>"
           );
@@ -5204,17 +5390,23 @@ html[data-theme="dark"] .cal-cell.is-selected {
         const dateStr = state.selectedDate;
         const items = contentsOn(dateStr);
         const wd = weekdayOf(dateStr);
-        const isToday = dateStr === todayStr();
+        const today = todayStr();
+        const isToday = dateStr === today;
+        const pastMissed = dateStr < today && items.some(function (c) { return c.status !== "발행완료"; });
+        const filterLabel = state.calFilter === "발행완료만"
+          ? "발행완료"
+          : (state.calFilter === "예정" ? "예정일·등록일" : "발행일·예정일");
 
         const head =
           '<div class="day-head">' +
             '<div>' +
-              '<div class="day-eyebrow">발행 예정 · ' + (state.track === "전체" ? "전체 트랙" : TRACK_META[state.track].label) + "</div>" +
+              '<div class="day-eyebrow">📅 ' + filterLabel + ' · ' + (state.track === "전체" ? "전체 트랙" : TRACK_META[state.track].label) + "</div>" +
               '<h3 class="day-title">' + fmtDate(dateStr) + "</h3>" +
             "</div>" +
             '<div class="day-tags">' +
               (isToday ? '<span class="today-tag">오늘</span>' : "") +
               (wd === 0 ? '<span class="sunday-tag">일요일</span>' : "") +
+              (pastMissed ? '<span class="past-tag">🕒 지난 일정</span>' : "") +
               '<span class="pill session">' + items.length + "건</span>" +
               '<button type="button" class="btn-ghost solid" id="dayAddBtn">+ 이 날짜로 새 콘텐츠</button>' +
             "</div>" +
@@ -5222,15 +5414,32 @@ html[data-theme="dark"] .cal-cell.is-selected {
 
         const body = items.length
           ? '<div class="day-list">' + items.map(function (c) {
+              const isPub = c.status === "발행완료";
               const st = STATUS_META[c.status] || STATUS_META["기획"];
+              const kind = calKindOf(c);
+              const pubDate = c.publish_date || "";
+              const modDate = kstDateStr(c.updated_at);
+              const creDate = kstDateStr(c.created_at);
+              let sub = "";
+              if (isPub) {
+                const pubShown = pubDate || modDate || creDate;
+                sub = "✅ 발행일 " + fmtDate(pubShown);
+                if (modDate && modDate !== pubShown) sub += " · 수정 " + fmtDate(modDate);
+                if (creDate) sub += " · 등록 " + fmtDate(creDate);
+              } else if (pubDate) {
+                sub = "📅 예정 " + fmtDate(pubDate) + (creDate ? " · 등록 " + fmtDate(creDate) : "");
+              } else {
+                sub = "🗂 등록 " + fmtDate(creDate || modDate) + " · 예정일 미정";
+              }
               return '<button type="button" class="day-item" data-content-id="' + escAttr(c.id) + '">' +
-                '<span class="d-dot ' + st.dot + '"></span>' +
-                '<span class="day-item-title">' + esc(c.title) + "</span>" +
+                '<span class="d-dot ' + kind + (isPub ? " is-pub" : "") + '"></span>' +
+                '<span class="day-item-main"><span class="day-item-title">' + esc(c.title) + "</span>" +
+                '<span class="day-item-sub">' + sub + "</span></span>" +
                 (TRACK_META[c.track] ? '<span class="pill ' + TRACK_META[c.track].cls + '">' + TRACK_META[c.track].emoji + "</span>" : "") +
                 '<span class="pill ' + st.cls + '">' + esc(c.status) + "</span>" +
               "</button>";
             }).join("") + "</div>"
-          : '<div class="empty">이 날짜에 잡힌 발행이 없어요.<br />위 버튼으로 바로 등록할 수 있어요.</div>';
+          : '<div class="empty">이 날짜에 보여 줄 콘텐츠가 없어요.<br />다른 날짜를 누르거나 위 버튼으로 바로 등록할 수 있어요.</div>';
 
         panel.innerHTML = head + body;
       }
@@ -5413,6 +5622,8 @@ html[data-theme="dark"] .cal-cell.is-selected {
           link: el("cLink").value.trim() || null
         };
         if (!payload.title) { showToast("제목을 입력해 주세요"); el("cTitle").focus(); return; }
+        // 발행완료로 저장할 때 예정일이 비어 있으면 오늘(KST)로 채워 둔다
+        if (payload.status === "발행완료" && !payload.publish_date) payload.publish_date = todayStr();
 
         // 수정 모달에서 바로 발행완료로 바꾸는 경우도 동영상 본문만 정리한다
         let cleanVideosAfterSave = false;
@@ -5533,6 +5744,39 @@ html[data-theme="dark"] .cal-cell.is-selected {
           return '<button type="button" class="chip sq-chip' + (c.status === s ? " is-current" : "") + '" data-set-status="' + escAttr(s) + '">' +
             STATUS_META[s].emoji + " " + esc(s) + "</button>";
         }).join("");
+        syncDetailAdvance(c);
+      }
+
+      // 상세 모달의 '다음 단계로 넘기기' 버튼 — 현재 단계에 따라 문구가 바뀌고, 발행완료면 숨김
+      function syncDetailAdvance(c) {
+        const btn = el("detailAdvanceBtn");
+        if (!btn) return;
+        const next = NEXT_STATUS[c.status] || "";
+        if (!next) {
+          btn.hidden = true;
+          btn.removeAttribute("data-next");
+          btn.textContent = "";
+          return;
+        }
+        const m = NEXT_ACTION_META[next];
+        btn.hidden = false;
+        btn.setAttribute("data-next", next);
+        btn.textContent = m.emoji + " " + m.label;
+      }
+
+      // 단계 넘기기: 기획→초안→제작완료→발행완료. 상태는 하나만 가지므로 이전 단계 목록에서는 즉시 빠진다.
+      // 발행완료는 기존 changeStatus의 동영상 원본 정리 확인 창을 그대로 거친다(동영상이 없으면 확인 후 즉시 전환).
+      function advanceStatus(id) {
+        const c = state.contents.find(function (x) { return x.id === id; });
+        if (!c) return;
+        const next = NEXT_STATUS[c.status] || "";
+        if (!next) return;
+        if (next !== "발행완료") { changeStatus(id, next); return; }
+        const videos = imageList(c).filter(isVideoEntry);
+        if (videos.length > 0) { changeStatus(id, "발행완료"); return; }
+        const ok = window.confirm("‘" + (c.title || "이 콘텐츠") + "’을(를) 발행완료로 넘길까요?\n정리할 동영상 원본은 없고 상태만 발행완료로 바뀌어요.");
+        if (!ok) { showToast("발행완료 전환을 취소했어요"); return; }
+        changeStatus(id, "발행완료");
       }
 
       async function changeStatus(id, status) {
@@ -5546,16 +5790,24 @@ html[data-theme="dark"] .cal-cell.is-selected {
         }
         const btns = el("detailStatusQuick").querySelectorAll("button");
         Array.prototype.forEach.call(btns, function (b) { b.disabled = true; });
-        const res = await api("/contents?id=eq." + encodeURIComponent(id), { method: "PATCH", body: { status: status }, prefer: "return=minimal" });
+        const advBtn = el("detailAdvanceBtn");
+        if (advBtn) advBtn.disabled = true;
+        const patch = { status: status };
+        // 발행완료로 넘길 때 예정일(publish_date)이 비어 있으면 오늘(KST)로 채워 둔다 — 이미 있으면 그대로 보존
+        if (status === "발행완료" && !c.publish_date) patch.publish_date = todayStr();
+        const res = await api("/contents?id=eq." + encodeURIComponent(id), { method: "PATCH", body: patch, prefer: "return=minimal" });
         if (!res.ok) {
           Array.prototype.forEach.call(btns, function (b) { b.disabled = false; });
+          if (advBtn) advBtn.disabled = false;
           showToast("상태를 바꾸지 못했어요 (" + res.status + ")");
           return;
         }
         c.status = status;
+        if (patch.publish_date) c.publish_date = patch.publish_date;
         let cleanResult = null;
         if (willClean) cleanResult = await cleanupVideosOnPublish(c);
         Array.prototype.forEach.call(btns, function (b) { b.disabled = false; });
+        if (advBtn) advBtn.disabled = false;
         renderStats();
         renderContents();
         renderCalendar();
@@ -6851,11 +7103,18 @@ html[data-theme="dark"] .cal-cell.is-selected {
         });
 
         el("contentList").addEventListener("click", function (ev) {
+          const adv = ev.target.closest("[data-advance-id]");
+          if (adv) {
+            ev.stopPropagation();
+            advanceStatus(adv.getAttribute("data-advance-id"));
+            return;
+          }
           const card = ev.target.closest("[data-content-id]");
           if (card) openDetail(card.getAttribute("data-content-id"));
         });
         el("contentList").addEventListener("keydown", function (ev) {
           if (ev.key !== "Enter" && ev.key !== " ") return;
+          if (ev.target.closest("[data-advance-id]")) return;
           const card = ev.target.closest("[data-content-id]");
           if (card) { ev.preventDefault(); openDetail(card.getAttribute("data-content-id")); }
         });
@@ -6911,6 +7170,16 @@ html[data-theme="dark"] .cal-cell.is-selected {
         el("calToday").addEventListener("click", function () {
           state.calMonth = todayStr().slice(0, 7);
           state.selectedDate = todayStr();
+          renderCalendar();
+          renderDayPanel();
+        });
+        el("calFilter").addEventListener("click", function (ev) {
+          const b = ev.target.closest("[data-cal-filter]");
+          if (!b) return;
+          state.calFilter = b.getAttribute("data-cal-filter");
+          Array.prototype.forEach.call(el("calFilter").querySelectorAll(".chip"), function (x) {
+            x.classList.toggle("active", x === b);
+          });
           renderCalendar();
           renderDayPanel();
         });
@@ -7027,6 +7296,9 @@ html[data-theme="dark"] .cal-cell.is-selected {
           const b = ev.target.closest("[data-set-status]");
           if (!b) return;
           changeStatus(state.detailId, b.getAttribute("data-set-status"));
+        });
+        el("detailAdvanceBtn").addEventListener("click", function () {
+          advanceStatus(state.detailId);
         });
         el("detailImages").addEventListener("click", function (ev) {
           const tile = ev.target.closest("[data-lb-index]");
