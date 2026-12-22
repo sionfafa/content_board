@@ -3949,7 +3949,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
     <button type="button" class="lightbox-nav next" id="lightboxNext" aria-label="다음 이미지">›</button>
     <figure class="lightbox-figure">
       <img id="lightboxImg" alt="" />
-      <video id="lightboxVideo" controls playsinline preload="metadata" style="display:none;" aria-label="동영상 재생"></video>
+      <video id="lightboxVideo" controls playsinline webkit-playsinline preload="metadata" style="display:none;" aria-label="동영상 재생"></video>
       <figcaption class="lightbox-cap">
         <span class="lb-name" id="lightboxName"></span>
         <span style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -4063,6 +4063,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
       };
 
       const imageCache = Object.create(null);
+      const videoCache = Object.create(null);   // 동영상 path → 서명 URL 캐시(만료 5분 전에 새로 발급)
 
       const el = function (id) { return document.getElementById(id); };
 
@@ -4302,7 +4303,88 @@ html[data-theme="dark"] .cal-cell.is-selected {
           try { if (imageCache[k].url) URL.revokeObjectURL(imageCache[k].url); } catch (e) { /* 무시 */ }
           delete imageCache[k];
         });
+        clearVideoCache();
         clearPosterCache();
+      }
+
+      // ── 동영상 스트리밍(서명 URL) ─────────────────────
+      // MP4를 Blob으로 통째로 받아 blob: URL로 재생하면 Android Chrome/WebView에서 Range(206) 스트리밍이
+      // 안 돼 큰 릴스가 멈추거나 실패한다. 비공개 버킷의 signed URL을 <video src>에 바로 넣어
+      // 브라우저가 Range로 나눠 받으며 재생하게 한다. 서명 URL을 못 받을 때만 기존 Blob 방식으로 폴백한다.
+      const VIDEO_SIGN_TTL_SEC = 3600;
+      const VIDEO_CACHE_MARGIN_MS = 5 * 60 * 1000;
+
+      function dropVideoEntry(path) {
+        const e = videoCache[path];
+        if (!e) return;
+        if (e.refreshTimer) clearTimeout(e.refreshTimer);
+        if (e.blob && e.url) { try { URL.revokeObjectURL(e.url); } catch (err) { /* 무시 */ } }
+        delete videoCache[path];
+      }
+
+      function clearVideoCache() {
+        Object.keys(videoCache).forEach(dropVideoEntry);
+      }
+
+      function videoCacheDelete(path) {
+        if (path) dropVideoEntry(path);
+      }
+
+      function signedVideoUrl(data) {
+        const su = data && (data.signedURL || data.signedUrl || data.signed_url);
+        if (!su) return "";
+        if (/^https?:\/\//i.test(su)) return su;
+        if (su.indexOf("/storage/v1/") === 0) return SUPABASE_URL + su;
+        return STORAGE_BASE + (su.charAt(0) === "/" ? su : "/" + su);
+      }
+
+      function videoEntry(path) {
+        const now = Date.now();
+        const cur = videoCache[path];
+        if (cur && !cur.failed) {
+          if (cur.pending) return cur;                                            // 서명 요청 진행 중이면 같은 결과를 기다린다
+          if (cur.url && cur.expiresAt - VIDEO_CACHE_MARGIN_MS > now) return cur; // 만료 5분 전까지는 재사용
+        }
+        const entry = { url: "", expiresAt: 0, failed: false, pending: true, blob: false };
+        entry.promise = (async function () {
+          let url = "";
+          let fallbackOk = false;   // sign API가 권한/미지원(400·403·404·405·501)으로 명시 거부했을 때만 Blob 폴백
+          try {
+            const res = await storageRequest("/object/sign/" + BUCKET + "/" + encodePath(path), {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ expiresIn: VIDEO_SIGN_TTL_SEC })
+            });
+            if (res.ok) {
+              url = signedVideoUrl(await res.json());
+              if (!url) fallbackOk = true;   // 응답 형식이 서명 URL을 주지 않는 미지원 서버
+            } else if (res.status === 400 || res.status === 403 || res.status === 404 || res.status === 405 || res.status === 501) {
+              fallbackOk = true;
+            }
+          } catch (e) { url = ""; fallbackOk = false; }   // 일시 네트워크 중단·취소는 대용량 Blob으로 받지 않는다
+          if (!url && fallbackOk) {
+            try {
+              const blob = imageEntry(path);
+              const blobUrl = blob.url || (await blob.promise);
+              if (blobUrl) { url = blobUrl; entry.blob = true; }
+            } catch (e2) { url = ""; }
+          }
+          entry.pending = false;
+          if (!url) { entry.failed = true; return ""; }
+          entry.url = url;
+          entry.expiresAt = Date.now() + (entry.blob ? 10 * 60 * 1000 : VIDEO_SIGN_TTL_SEC * 1000);
+          if (!entry.blob) {
+            // 만료 5분 전에 새 signed URL을 백그라운드로 미리 발급해 둔다
+            entry.refreshTimer = setTimeout(function () {
+              if (videoCache[path] !== entry) return;
+              dropVideoEntry(path);
+              videoEntry(path).promise.catch(function () { /* 무시 */ });
+            }, Math.max(1000, VIDEO_SIGN_TTL_SEC * 1000 - VIDEO_CACHE_MARGIN_MS));
+          }
+          return url;
+        })().catch(function () { entry.pending = false; entry.failed = true; return ""; });
+        videoCache[path] = entry;
+        return entry;
       }
 
       // ── 동영상 포스터(정지 프레임) ─────────────────────
@@ -4511,6 +4593,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
         node.removeAttribute("data-vid-loaded");
         node.classList.remove("loaded");
         clearTimeout(node.__stallTimer);
+        node.__stallRetries = 0;
         syncReelUi(node);
       }
 
@@ -4624,7 +4707,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
         syncReelUi(node);
       }
 
-      // 동영상도 같은 비공개 버킷 경로를 토큰으로 받아 Blob URL로 재생
+      // 동영상은 비공개 버킷의 signed URL을 <video src>에 바로 붙여 Range 스트리밍으로 재생(Blob 폴백은 sign API 명시 거부 시에만)
       function hydrateVideoEls(root) {
         const nodes = root ? root.querySelectorAll("[data-vid-path]") : [];
         Array.prototype.forEach.call(nodes, function (node) {
@@ -4648,6 +4731,15 @@ html[data-theme="dark"] .cal-cell.is-selected {
             node.addEventListener("stalled", function () { scheduleStallCheck(node); });
             node.addEventListener("error", function () {
               if (!node.getAttribute("src")) return;
+              // 서명 URL이 만료돼 실패하는 경우가 있어 캐시를 비우고 새 서명 URL로 "딱 한 번만" 다시 붙여 본다
+              if (!node.__signedRetried && !(videoCache[path] && videoCache[path].blob)) {
+                node.__signedRetried = true;
+                videoCacheDelete(path);
+                node.removeAttribute("data-vid-loaded");
+                node.removeAttribute("src");
+                hydrateVideoEls(root || document);
+                return;
+              }
               markVideoFailed(node, "동영상을 재생하지 못했어요.");
             });
           }
@@ -4665,6 +4757,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
             if (!node.hasAttribute("data-no-autoplay") && (node.hasAttribute("autoplay") || reel)) {
               const tryPlay = function () {
                 pauseOtherVideos(node);
+                if (node.hasAttribute("muted")) { try { node.muted = true; } catch (e0) { /* 무시 */ } }
                 try {
                   const p = node.play();
                   if (p && p.catch) p.catch(function () {
@@ -4685,7 +4778,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
             syncReelUi(node);
           };
           if (pvReelMedia(node) && !node.getAttribute("src")) setReelStatus(node, "loading");
-          const entry = imageEntry(path);
+          const entry = videoEntry(path);
           if (entry.url) { apply(entry.url); return; }
           entry.promise.then(apply);
         });
@@ -4702,6 +4795,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
           try { if (cached.url) URL.revokeObjectURL(cached.url); } catch (e) { /* 무시 */ }
           delete imageCache[path];
         }
+        videoCacheDelete(path);
         return ok;
       }
 
@@ -6290,7 +6384,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
       function pvFigure(im, cls) {
         if (!im) return "";
         if (isVideoEntry(im)) {
-          return '<figure class="' + cls + '"><video controls playsinline preload="none" data-vid-path="' + escAttr(im.path) + '" aria-label="' + escAttr(im.name || "동영상") + '"></video>' +
+          return '<figure class="' + cls + '"><video controls playsinline webkit-playsinline preload="metadata" data-vid-path="' + escAttr(im.path) + '" aria-label="' + escAttr(im.name || "동영상") + '"></video>' +
             '<figcaption class="pv-vid-cap">🎬 ' + esc(im.name || "동영상") + "</figcaption></figure>";
         }
         return '<figure class="' + cls + '"><img data-img-path="' + escAttr(im.path) + '" alt="' + escAttr(im.name || "") + '" /></figure>';
@@ -6368,7 +6462,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
 
       function pvMediaHtml(im) {
         if (isVideoEntry(im)) {
-          return '<video controls playsinline preload="none" data-vid-path="' + escAttr(im.path) + '" aria-label="' + escAttr(im.name || "동영상") + '"></video>';
+          return '<video controls playsinline webkit-playsinline preload="metadata" data-vid-path="' + escAttr(im.path) + '" aria-label="' + escAttr(im.name || "동영상") + '"></video>';
         }
         return '<img data-img-path="' + escAttr(im.path) + '" alt="' + escAttr(im.name || "") + '" />';
       }
@@ -6429,7 +6523,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
           const mutedOff = state.previewMuted === false;
           html += '<div class="pv-ig-media reels">';
           if (coverIsVideo) {
-            html += '<video class="pv-reel-cover vid" data-vid-path="' + escAttr(cover.path) + '" playsinline' + (mutedOff ? "" : " muted") + ' loop autoplay preload="auto" aria-label="' + escAttr(cover.name || "릴스 동영상") + '"></video>';
+            html += '<video class="pv-reel-cover vid" data-vid-path="' + escAttr(cover.path) + '" playsinline webkit-playsinline' + (mutedOff ? "" : " muted") + ' loop autoplay preload="auto" aria-label="' + escAttr(cover.name || "릴스 동영상") + '"></video>';
           } else if (cover) {
             html += '<img class="pv-reel-cover" data-img-path="' + escAttr(cover.path) + '" alt="' + escAttr(cover.name || "") + '" />';
           } else {
@@ -6586,8 +6680,8 @@ html[data-theme="dark"] .cal-cell.is-selected {
         const lb = state.lightbox;
         const im = lb.items[lb.index];
         if (!im) return;
-        const entry = imageEntry(im.path);
         const isVideo = isVideoEntry(im);
+        const entry = isVideo ? videoEntry(im.path) : imageEntry(im.path);
         el("lightboxName").textContent = (im.name || (isVideo ? "동영상" : "이미지")) + "  ·  " + (lb.index + 1) + " / " + lb.items.length;
         const many = lb.items.length > 1;
         el("lightboxPrev").style.visibility = many ? "visible" : "hidden";
@@ -6861,6 +6955,11 @@ html[data-theme="dark"] .cal-cell.is-selected {
 
       // ── 탭 / 필터 ────────────────────────────────────
       function setTab(tab) {
+        if (state.tab && state.tab !== tab) {
+          // 탭을 옮기면 숨어 있는 미리보기 영상이 디코더를 붙잡지 않게 멈추고 해제
+          pauseVideosIn(el("detailPreview"), true);
+          if (el("lightbox").classList.contains("open")) closeLightbox();
+        }
         state.tab = tab;
         const map = { produce: "panelProduce", ideas: "panelIdeas", calendar: "panelCalendar", refs: "panelRefs" };
         const btnMap = { produce: "tabProduce", ideas: "tabIdeas", calendar: "tabCalendar", refs: "tabRefs" };
@@ -7283,8 +7382,10 @@ html[data-theme="dark"] .cal-cell.is-selected {
             const path = v && v.getAttribute("data-vid-path");
             if (path) {
               delete imageCache[path];
-              v.classList.remove("failed");
-              v.removeAttribute("data-vid-loaded");
+              videoCacheDelete(path);
+              if (v) v.__signedRetried = false;
+              if (v) v.classList.remove("failed");
+              if (v) v.removeAttribute("data-vid-loaded");
               hydrateVideoEls(el("detailPreview"));
             }
             return;
