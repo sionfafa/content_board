@@ -1715,18 +1715,19 @@
     </header>
 
     <section class="summary-row" aria-label="현황 요약">
-      <div class="stat-box clickable" id="statCardAll" data-stat-filter="전체" role="button" tabindex="0" aria-label="전체 콘텐츠 보기">
+      <!-- 현황 요약 카드: 숫자 요약 전용(필터 아님). 탭 필터는 아래 상태 칩 하나만 쓴다 -->
+      <div class="stat-box" id="statCardAll">
         <div class="stat-label"><span class="stat-dot dot-indigo"></span>전체 콘텐츠</div>
         <div class="stat-value" id="statAll">0</div>
         <div class="stat-hint">제작 보드 전체</div>
       </div>
-      <div class="stat-box clickable is-active" id="statCardActive" data-stat-filter="진행 중" role="button" tabindex="0" aria-label="진행 중 콘텐츠만 보기">
+      <div class="stat-box" id="statCardActive">
         <div class="stat-label"><span class="stat-dot dot-amber"></span>진행 중<span class="stat-sub">기획·초안</span></div>
         <div class="stat-value" id="statActive">0</div>
         <div class="stat-hint">아직 만드는 중</div>
       </div>
-      <div class="stat-box clickable" id="statCardDone" data-stat-filter="완료" role="button" tabindex="0" aria-label="완료 콘텐츠만 보기">
-        <div class="stat-label"><span class="stat-dot dot-emerald"></span>완료<span class="stat-sub">제작·발행</span></div>
+      <div class="stat-box" id="statCardDone">
+        <div class="stat-label"><span class="stat-dot dot-emerald"></span>완성<span class="stat-sub">제작·발행</span></div>
         <div class="stat-value" id="statDone">0</div>
         <div class="stat-hint">제작완료 + 발행완료</div>
       </div>
@@ -1743,10 +1744,9 @@
     </div>
 
     <main id="panelProduce">
+      <!-- 상태 탭: 전체(모든 항목 합산) + 상태 4개. 상태 탭끼리는 서로 겹치지 않는다(항목 1개 = 탭 1개) -->
       <div class="filter-row" id="statusFilters">
-        <button type="button" class="chip status-chip" data-status="전체">전체 <span class="chip-n" data-status-count="전체"></span></button>
-        <button type="button" class="chip status-chip active" data-status="진행 중">⏳ 진행 중 <span class="chip-n" data-status-count="진행 중"></span></button>
-        <button type="button" class="chip status-chip" data-status="완료">🏁 완료 <span class="chip-n" data-status-count="완료"></span></button>
+        <button type="button" class="chip status-chip active" data-status="전체">전체 <span class="chip-n" data-status-count="전체"></span></button>
         <button type="button" class="chip status-chip" data-status="기획">💭 기획 <span class="chip-n" data-status-count="기획"></span></button>
         <button type="button" class="chip status-chip" data-status="초안">✍️ 초안 <span class="chip-n" data-status-count="초안"></span></button>
         <button type="button" class="chip status-chip" data-status="제작완료">🎬 제작완료 <span class="chip-n" data-status-count="제작완료"></span></button>
@@ -2273,10 +2273,10 @@
         "제작완료": { label: "제작완료로 넘기기", emoji: "🎬" },
         "발행완료": { label: "발행완료로 넘기기", emoji: "🚀" }
       };
-      // 묶음 필터 — 현황 카드와 상태 칩이 같은 말을 쓴다
+      // 현황 요약 카드(진행 중 · 완성)의 숫자 계산용 묶음 — 필터 탭에는 쓰지 않는다
       const STATUS_GROUPS = {
         "진행 중": ["기획", "초안"],
-        "완료": ["제작완료", "발행완료"]
+        "완성": ["제작완료", "발행완료"]
       };
       const CHANNEL_DEFAULT = { "이슈 SNS": "네이버 블로그", "자녀 인스타": "인스타 릴스" };
       const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
@@ -2306,8 +2306,8 @@
         accountNotes: [],
         tab: "produce",
         track: "전체",
-        // 보드 첫 화면은 진행 중(기획·초안)만 보여 준다 — 제작이 끝난 항목은 완료/제작완료 필터에서만 보인다.
-        status: "진행 중",
+        // 보드 첫 화면은 전체 — 상태 탭(기획·초안·제작완료·발행완료)은 각자 자기 상태만 보여 준다.
+        status: "전체",
         ideaFilter: "전체",
         ideaSource: "전체",
         quickTrack: "이슈 SNS",
@@ -3075,12 +3075,33 @@
         return ok;
       }
 
-      // ── 상태 묶음 필터 ───────────────────────────────
+      // ── 상태 탭 필터 ─────────────────────────────────
+      // 탭은 서로 배타적: 전체(모든 항목) 또는 정확히 같은 status 하나만.
+      // (예전 '진행 중'·'완료' 묶음 필터는 개별 상태 탭과 겹쳐 같은 카드가 두 탭에 동시에 보여 제거했다)
       function statusMatches(status, filter) {
+        const s = String(status == null ? "" : status).trim();
         if (!filter || filter === "전체") return true;
-        const group = STATUS_GROUPS[filter];
-        if (group) return group.indexOf(status) >= 0;
-        return status === filter;
+        return s === String(filter).trim();
+      }
+
+      // 현황 요약 카드 숫자용 묶음 계산(필터 아님)
+      function inSummaryGroup(status, groupName) {
+        const group = STATUS_GROUPS[groupName] || [];
+        return group.indexOf(String(status == null ? "" : status).trim()) >= 0;
+      }
+
+      // 같은 id 카드가 목록에 두 번 그려지지 않게
+      function uniqueById(list) {
+        const seen = Object.create(null);
+        const out = [];
+        (list || []).forEach(function (item) {
+          if (!item) return;
+          const key = item.id == null ? ("__noid_" + out.length) : String(item.id);
+          if (seen[key]) return;
+          seen[key] = true;
+          out.push(item);
+        });
+        return out;
       }
 
       function showToast(msg) {
@@ -3232,7 +3253,7 @@
           else showToast("데이터를 불러오지 못했어요 (" + (c.status || i.status) + ")");
           return;
         }
-        state.contents = Array.isArray(c.data) ? c.data : [];
+        state.contents = uniqueById(Array.isArray(c.data) ? c.data : []);
         state.ideas = Array.isArray(i.data) ? i.data : [];
         if (rf.ok && Array.isArray(rf.data)) state.references = rf.data;
         if (an.ok && Array.isArray(an.data)) state.accountNotes = an.data;
@@ -3245,7 +3266,7 @@
       function inTrack(item) { return state.track === "전체" || item.track === state.track; }
 
       function visibleContents() {
-        return state.contents.filter(function (c) {
+        return uniqueById(state.contents).filter(function (c) {
           return inTrack(c) && statusMatches(c.status, state.status);
         });
       }
@@ -3265,12 +3286,11 @@
       }
 
       function renderStats() {
-        const list = state.contents.filter(inTrack);
+        const list = uniqueById(state.contents).filter(inTrack);
         el("statAll").textContent = list.length;
-        el("statActive").textContent = list.filter(function (c) { return statusMatches(c.status, "진행 중"); }).length;
-        el("statDone").textContent = list.filter(function (c) { return statusMatches(c.status, "완료"); }).length;
+        el("statActive").textContent = list.filter(function (c) { return inSummaryGroup(c.status, "진행 중"); }).length;
+        el("statDone").textContent = list.filter(function (c) { return inSummaryGroup(c.status, "완성"); }).length;
         renderStatusCounts();
-        syncStatCards();
       }
 
       // 상태 칩 건수 = 그 칩을 눌렀을 때 목록에 실제로 그려지는 개수(visibleContents와 같은 조건)
@@ -3278,20 +3298,14 @@
         const box = el("statusFilters");
         if (!box) return;
         const spans = box.querySelectorAll("[data-status-count]");
+        const unique = uniqueById(state.contents);
         Array.prototype.forEach.call(spans, function (sp) {
           const filter = sp.getAttribute("data-status-count");
-          const n = state.contents.filter(function (c) {
+          const n = unique.filter(function (c) {
             return inTrack(c) && statusMatches(c.status, filter);
           }).length;
           sp.textContent = String(n);
           sp.classList.toggle("is-zero", n === 0);
-        });
-      }
-
-      function syncStatCards() {
-        const map = { "전체": "statCardAll", "진행 중": "statCardActive", "완료": "statCardDone" };
-        Object.keys(map).forEach(function (k) {
-          el(map[k]).classList.toggle("is-active", state.status === k);
         });
       }
 
@@ -3360,12 +3374,10 @@
         const list = visibleContents();
         if (!list.length) {
           box.className = "";
-          if (state.status === "진행 중") {
-            box.innerHTML = '<div class="empty">진행 중인 콘텐츠가 없어요.<br />제작완료·발행완료 콘텐츠는 <b>🏁 완료</b>에서 볼 수 있어요.</div>';
-          } else if (state.status === "완료") {
-            box.innerHTML = '<div class="empty">아직 완료된 콘텐츠가 없어요.<br />진행 중인 콘텐츠는 <b>⏳ 진행 중</b>에서 볼 수 있어요.</div>';
+          if (state.status === "전체") {
+            box.innerHTML = '<div class="empty">아직 콘텐츠가 없어요.<br />오른쪽 위 <b>+ 새 콘텐츠</b>로 첫 글을 만들어 보세요.</div>';
           } else {
-            box.innerHTML = '<div class="empty">아직 여기에 콘텐츠가 없어요.<br />오른쪽 위 <b>+ 새 콘텐츠</b>로 첫 글을 만들어 보세요.</div>';
+            box.innerHTML = '<div class="empty">‘' + esc(state.status) + '’ 상태의 콘텐츠가 없어요.<br />다른 상태 탭에서 확인해 보세요.</div>';
           }
           return;
         }
@@ -3377,7 +3389,7 @@
           const isReel = (c.channel || "") === "인스타 릴스";
           const cardImgs = isReel ? imgs.slice(0, 1) : imgs;
           return '' +
-            '<article class="card content-card' + (statusMatches(c.status, "완료") ? " is-done" : "") + '" data-content-id="' + escAttr(c.id) + '" tabindex="0" role="button">' +
+            '<article class="card content-card' + (inSummaryGroup(c.status, "완성") ? " is-done" : "") + '" data-content-id="' + escAttr(c.id) + '" tabindex="0" role="button">' +
               '<div class="card-top">' +
                 '<div class="badges">' + trackPill(c.track) + statusPill(c.status) +
                   cardMetricPills(c) + mediaCountPill(cardImgs) + "</div>" +
@@ -3708,7 +3720,7 @@
         await fetchData();
         setTab("produce");
         if (state.track !== "전체" && state.track !== r.track) setTrack(r.track);
-        setStatus("진행 중");
+        setStatus("기획");
         if (newId) openDetail(newId);
         showToast("제작 보드 기획으로 보냈어요 — 카드를 눌러 이어서 편집하세요 📝");
       }
@@ -4443,7 +4455,7 @@
         await fetchData();
         setTab("produce");
         if (state.track !== "전체" && state.track !== c.track) setTrack(c.track);
-        setStatus("진행 중");
+        setStatus("초안");
         if (created && created.id) openDetail(created.id);
         showToast("스레드 카드로 복제했어요 🧵 초안 상태로 만들었어요");
       }
@@ -5269,13 +5281,7 @@
         for (let i = 0; i < chips.length; i++) {
           chips[i].classList.toggle("active", chips[i].getAttribute("data-status") === status);
         }
-        syncStatCards();
         renderContents();
-      }
-
-      function applyQuickFilter(filter) {
-        setTab("produce");
-        setStatus(filter);
       }
 
       function setIdeaFilter(f) {
@@ -5475,16 +5481,6 @@
         el("statusFilters").addEventListener("click", function (ev) {
           const b = ev.target.closest(".chip");
           if (b) setStatus(b.getAttribute("data-status"));
-        });
-
-        // 현황 카드 = 빠른 필터
-        ["statCardAll", "statCardActive", "statCardDone"].forEach(function (id) {
-          const box = el(id);
-          const apply = function () { applyQuickFilter(box.getAttribute("data-stat-filter")); };
-          box.addEventListener("click", apply);
-          box.addEventListener("keydown", function (ev) {
-            if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); apply(); }
-          });
         });
 
         el("contentList").addEventListener("click", function (ev) {
