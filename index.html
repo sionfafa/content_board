@@ -1781,6 +1781,12 @@ html[data-theme="dark"] .cal-cell.is-selected {
       color: #BE185D;
       box-shadow: inset 0 0 0 1px rgba(236, 72, 153, 0.14);
     }
+    .pill.track-coupang {
+      background-color: #FFF1F0;
+      background-image: linear-gradient(135deg, #FFE4E1 0%, #FFE8DD 55%, #FFF1DC 100%);
+      color: #C81E1E;
+      box-shadow: inset 0 0 0 1px rgba(229, 37, 40, 0.16);
+    }
 
     /* 상태 배지 */
     .pill.st-plan { background: #F1F5F9; color: #475569; }
@@ -1790,6 +1796,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
 
     html[data-theme="dark"] .pill.track-issue { background-color: #3B2917; background-image: none; color: #FDBA74; box-shadow: inset 0 0 0 1px rgba(251, 146, 60, 0.22); }
     html[data-theme="dark"] .pill.track-kids { background-color: #3A1F2E; background-image: none; color: #F9A8D4; box-shadow: inset 0 0 0 1px rgba(244, 114, 182, 0.22); }
+    html[data-theme="dark"] .pill.track-coupang { background-color: #3B1B1E; background-image: none; color: #FCA5A5; box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.24); }
     html[data-theme="dark"] .pill.st-plan { background: #232833; color: #CBD5E1; }
     html[data-theme="dark"] .pill.st-draft { background: #252554; color: #C7D2FE; }
     html[data-theme="dark"] .pill.st-made { background: #2A2350; color: #C4B5FD; }
@@ -3325,8 +3332,10 @@ html[data-theme="dark"] .cal-cell.is-selected {
     /* 색상 = 트랙 */
     .cal-badge.issue { background: rgba(124, 58, 237, 0.12); color: #6D28D9; }
     .cal-badge.kids { background: rgba(236, 72, 153, 0.12); color: #BE185D; }
+    .cal-badge.coupang { background: rgba(229, 37, 40, 0.12); color: #C81E1E; }
     html[data-theme="dark"] .cal-badge.issue { background: rgba(167, 139, 250, 0.2); color: #DDD6FE; }
     html[data-theme="dark"] .cal-badge.kids { background: rgba(244, 114, 182, 0.2); color: #FBCFE8; }
+    html[data-theme="dark"] .cal-badge.coupang { background: rgba(248, 113, 113, 0.22); color: #FECACA; }
 
     /* 모양 = 상태: 발행완료 ● (채운 원) / 예정 ○ (빈 테두리 원) */
     .cal-badge .b-dot { width: 6px; height: 6px; }
@@ -3347,6 +3356,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
     html[data-theme="dark"] .legend-shape.is-plan { box-shadow: inset 0 0 0 1.5px #E5E7EB; }
     .legend-swatch.sw-issue { background: #7C3AED; }
     .legend-swatch.sw-kids { background: #EC4899; }
+    .legend-swatch.sw-coupang { background: #E52528; }
     .legend-swatch.sw-pub { background: #10B981; }
 
     /* 오늘(KST) 이전인데 아직 발행완료가 아닌 항목이 있는 날 — 은은한 지난 일정 표시 */
@@ -3376,6 +3386,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
     .day-item .d-dot { width: 9px; height: 9px; }
     .day-item .d-dot.issue { color: #7C3AED; }
     .day-item .d-dot.kids { color: #EC4899; }
+    .day-item .d-dot.coupang { color: #E52528; }
     .day-item .d-dot.is-pub { background: currentColor; box-shadow: none; }
     .day-item .d-dot:not(.is-pub) { background: transparent; box-shadow: inset 0 0 0 2px currentColor; }
     .day-item-main { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
@@ -3407,7 +3418,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
       <div class="lock-badge">🔒</div>
       <div class="lock-eyebrow">Content Studio</div>
       <h1 class="lock-title">콘텐츠 제작 보드</h1>
-      <p class="lock-sub">이슈 개인 SNS · 자녀 인스타 · 비밀번호를 입력해 주세요</p>
+      <p class="lock-sub">이슈 개인 SNS · 자녀 인스타 · 쿠팡 · 비밀번호를 입력해 주세요</p>
       <form class="lock-form" id="lockForm" autocomplete="on">
         <input class="lock-input" id="lockPassword" type="password" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호" />
         <button class="lock-submit" id="lockSubmit" type="submit">잠금 해제</button>
@@ -3420,13 +3431,14 @@ html[data-theme="dark"] .cal-cell.is-selected {
   <div class="wrap hidden" id="appWrap">
     <header class="header">
       <div>
-        <div class="brand-eyebrow">Content Studio · Issue SNS &amp; Kids Instagram</div>
+        <div class="brand-eyebrow">Content Studio · Issue SNS &amp; Kids Instagram &amp; Coupang</div>
         <h1 class="brand-title">✨ 콘텐츠 제작 보드</h1>
         <p class="brand-sub">글감 → 기획 → 초안 → 제작완료 → 발행완료, 한 곳에서</p>
         <nav class="track-row" id="trackChips" aria-label="트랙 필터">
           <button type="button" class="chip active" data-track="전체">전체</button>
           <button type="button" class="chip" data-track="이슈 SNS">🍿 이슈 개인 SNS</button>
           <button type="button" class="chip" data-track="자녀 인스타">👶 자녀 인스타</button>
+          <button type="button" class="chip" data-track="쿠팡">🛒 쿠팡</button>
           <button type="button" class="memo-btn" id="btnAccountMemo" title="계정 프로필 &amp; 팔로워 메모">🪞 계정 메모</button>
         </nav>
       </div>
@@ -3487,6 +3499,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
         <div class="quick-chips" id="quickTrackChips">
           <button type="button" class="option-chip active" data-quick-track="이슈 SNS">🍿 이슈 개인 SNS</button>
           <button type="button" class="option-chip" data-quick-track="자녀 인스타">👶 자녀 인스타</button>
+          <button type="button" class="option-chip" data-quick-track="쿠팡">🛒 쿠팡</button>
         </div>
         <div class="quick-chips" id="quickSourceTypeChips">
           <button type="button" class="option-chip active" data-quick-source-type="정기이슈">📌 정기이슈</button>
@@ -3510,6 +3523,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
         <button type="button" class="chip active" data-idea-filter="전체">전체</button>
         <button type="button" class="chip" data-idea-filter="이슈 SNS">🍿 이슈 개인 SNS</button>
         <button type="button" class="chip" data-idea-filter="자녀 인스타">👶 자녀 인스타</button>
+        <button type="button" class="chip" data-idea-filter="쿠팡">🛒 쿠팡</button>
       </div>
       <div class="filter-row" id="ideaSourceFilters" aria-label="글감 출처 유형 필터">
         <button type="button" class="chip active" data-idea-source="전체">출처 전체</button>
@@ -3534,6 +3548,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
             <span class="legend-item"><span class="legend-shape is-plan"></span>예정</span>
             <span class="legend-item"><span class="legend-swatch sw-issue"></span>이슈 SNS</span>
             <span class="legend-item"><span class="legend-swatch sw-kids"></span>자녀 인스타</span>
+            <span class="legend-item"><span class="legend-swatch sw-coupang"></span>쿠팡</span>
           </div>
         </div>
         <div class="cal-filter-row" id="calFilter" role="group" aria-label="달력 표시 필터">
@@ -3579,6 +3594,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
             <select id="cTrack">
               <option value="이슈 SNS">🍿 이슈 개인 SNS</option>
               <option value="자녀 인스타">👶 자녀 인스타</option>
+              <option value="쿠팡">🛒 쿠팡</option>
             </select>
           </div>
           <div class="field">
@@ -3587,6 +3603,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
               <option value="네이버 블로그">네이버 블로그</option>
               <option value="인스타 피드">인스타 피드</option>
               <option value="인스타 릴스">인스타 릴스</option>
+              <option value="유튜브 쇼츠">유튜브 쇼츠</option>
               <option value="스레드">스레드</option>
               <option value="기타">기타</option>
             </select>
@@ -3784,6 +3801,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
           <select id="iTrack">
             <option value="이슈 SNS">🍿 이슈 개인 SNS</option>
             <option value="자녀 인스타">👶 자녀 인스타</option>
+            <option value="쿠팡">🛒 쿠팡</option>
           </select>
         </div>
         <div class="field">
@@ -3839,6 +3857,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
             <select id="rTrack">
               <option value="이슈 SNS">🍿 이슈 개인 SNS</option>
               <option value="자녀 인스타">👶 자녀 인스타</option>
+              <option value="쿠팡">🛒 쿠팡</option>
             </select>
           </div>
           <div class="field">
@@ -3980,10 +3999,11 @@ html[data-theme="dark"] .cal-cell.is-selected {
       const THEME_KEY = "contentBoardTheme_v1";
       const POLL_MS = 15000;
 
-      const TRACKS = ["이슈 SNS", "자녀 인스타"];
+      const TRACKS = ["이슈 SNS", "자녀 인스타", "쿠팡"];
       const TRACK_META = {
         "이슈 SNS": { label: "🍿 이슈 개인 SNS", short: "이슈", cls: "track-issue", emoji: "🍿" },
-        "자녀 인스타": { label: "👶 자녀 인스타", short: "자녀", cls: "track-kids", emoji: "👶" }
+        "자녀 인스타": { label: "👶 자녀 인스타", short: "자녀", cls: "track-kids", emoji: "👶" },
+        "쿠팡": { label: "🛒 쿠팡", short: "쿠팡", cls: "track-coupang", emoji: "🛒" }
       };
       const STATUSES = ["기획", "초안", "제작완료", "발행완료"];
       const STATUS_META = {
@@ -4004,7 +4024,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
         "진행 중": ["기획", "초안"],
         "완성": ["제작완료", "발행완료"]
       };
-      const CHANNEL_DEFAULT = { "이슈 SNS": "네이버 블로그", "자녀 인스타": "인스타 릴스" };
+      const CHANNEL_DEFAULT = { "이슈 SNS": "네이버 블로그", "자녀 인스타": "인스타 릴스", "쿠팡": "유튜브 쇼츠" };
       const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
       // 글감 출처 유형 · 트랙별 계정 핸들 · 성과 수치 키
@@ -4088,7 +4108,7 @@ html[data-theme="dark"] .cal-cell.is-selected {
 
       // 색상 = 트랙(보라 이슈 / 분홍 자녀), 모양 = 상태(발행완료 ● / 예정 ○)
       function calKindOf(c) {
-        return c.track === "자녀 인스타" ? "kids" : "issue";
+        return c.track === "자녀 인스타" ? "kids" : (c.track === "쿠팡" ? "coupang" : "issue");
       }
 
       function calendarVisible(c) {
@@ -6932,7 +6952,8 @@ html[data-theme="dark"] .cal-cell.is-selected {
       }
 
       function openAccountModal() {
-        const track = state.track !== "전체" ? state.track : (state.acctTrack || "이슈 SNS");
+        // 계정 메모는 SNS 계정 트랙(이슈 SNS · 자녀 인스타) 전용 — 쿠팡 트랙을 보고 있을 때는 직전 SNS 트랙으로 연다
+        const track = (state.track !== "전체" && ACCOUNT_HANDLES[state.track]) ? state.track : (state.acctTrack || "이슈 SNS");
         loadAcctTrack(track);
         openModal("accountModalBackdrop");
       }
