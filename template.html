@@ -997,6 +997,13 @@
       word-break: keep-all;
     }
 
+    /* 긴 URL·영문 토큰이 모바일(390px) 모달 미리보기에서 가로로 넘치지 않게 (keep-all은 한글 어절만 유지) */
+    .pv-blog .pv-blog-title,
+    .pv-blog .pv-p,
+    .pv-blog .pv-h2,
+    .pv-blog .pv-quote,
+    .pv-blog .pv-list li { overflow-wrap: anywhere; }
+
     .pv-list li::before {
       content: "";
       position: absolute;
